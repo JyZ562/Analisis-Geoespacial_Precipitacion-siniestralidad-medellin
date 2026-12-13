@@ -1,0 +1,33 @@
+# Paso 1 - Preparación de los datos
+
+Temas del curso: datos espaciales, proyecciones (EPSG), GeoDataFrame, interpolación espacial (IDW).
+
+Los scripts se corren en orden desde la carpeta raíz del repositorio:
+
+```bash
+pip install -r codigo/requirements.txt
+python codigo/01_preparacion/01a_lluvia_estaciones.py
+python codigo/01_preparacion/01b_siniestros_geo.py
+python codigo/01_preparacion/01c_lluvia_siniestros_idw.py
+```
+
+| Script | Qué hace | Salida en `datos/procesados/` |
+|---|---|---|
+| `01a_lluvia_estaciones.py` | Lee las 81 series diarias SIATA del ZIP y las coordenadas del Word, y las recorta a 2022–2024 | `lluvia_diaria_estaciones.csv`, `estaciones_siata.gpkg` |
+| `01b_siniestros_geo.py` | Convierte los siniestros depurados en puntos (EPSG:3116) y crea `grave` = 1 si hubo heridos o muertos | `siniestros.gpkg` |
+| `01c_lluvia_siniestros_idw.py` | Interpola con IDW (6 estaciones más cercanas, p = 2) la lluvia del día en el punto de cada siniestro y marca el día lluvioso (> 1 mm) | `siniestros_lluvia.gpkg` |
+| `01d_pendiente_siniestros.py` | *(pendiente)* Asigna a cada siniestro la pendiente del ráster | — |
+
+## Resultados
+
+- **Estaciones:** las 81 estaciones tienen más del 80 % de los días con dato en 2022–2024. Cada día hay entre 70 y 81 estaciones con dato.
+- **Siniestros:** 79.467 puntos, todos dentro de Medellín. El 83,5 % tuvo heridos o muertos.
+- **Distancia a la estación más cercana:** mediana de 908 m y máximo de 5,3 km.
+- **Días lluviosos:** el 52,1 % de los siniestros ocurrió en un día con más de 1 mm de lluvia.
+- **Chequeo del IDW:** los agentes reportan la vía "Húmeda" en el 24,7 % de los siniestros de días lluviosos y en el 2,7 % de los de días secos. La lluvia interpolada coincide con lo observado en campo.
+- **Primer indicio sobre la gravedad:** en días lluviosos sube la proporción de siniestros con solo daños (20,2 % contra 12,6 % en días secos). Se analiza en el paso 3 con regresión logística.
+
+## Limitaciones a tener en cuenta
+
+- La lluvia es el **total del día**, así que no indica si llovía a la hora exacta del siniestro.
+- El inventario incluye estaciones lejanas, como Samaná y Guatapé. No influyen porque el IDW solo usa las 6 estaciones más cercanas, y para un siniestro en Medellín esas siempre están dentro del valle.

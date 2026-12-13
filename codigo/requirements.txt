@@ -1,0 +1,7 @@
+pandas>=2.0
+numpy
+scipy
+geopandas>=1.0
+pyogrio
+python-docx
+openpyxl
