@@ -1,0 +1,51 @@
+PARTE 1 - Conteo de siniestros con víctimas por barrio (offset log área)
+  Sobredispersión Poisson (chi2 de Pearson / gl) = 81.5  (1 = sin sobredispersión)
+  alpha de la binomial negativa = 0.363
+  AIC Poisson = 23115; AIC binomial negativa = 3261
+           modelo                variable   IRR  IC95_inf  IC95_sup  p_valor       AIC
+          Poisson Pendiente media (+10 %) 0.717     0.711     0.722    0.000 23115.182
+          Poisson  Lluvia anual (+100 mm) 0.883     0.878     0.887    0.000 23115.182
+Binomial negativa Pendiente media (+10 %) 0.729     0.690     0.770    0.000  3260.944
+Binomial negativa  Lluvia anual (+100 mm) 0.948     0.886     1.015    0.127  3260.944
+  I de Moran de los residuos de la binomial negativa = 0.387 (p = 0.001)
+
+PARTE 2 - log_densidad
+  OLS: R² = 0.316; I de Moran de residuos = 0.415 (p = 0.0000)
+  LM-lag p = 0.0000; LM-error p = 0.0000; robusto LM-lag p = 0.5282; robusto LM-error p = 0.0000
+  AIC: OLS 568.4 | SAR 493.3 (rho = 0.598) | SEM 482.9 (lambda = 0.633)
+  Efectos del SAR:
+    Pendiente media (+10 %): directo -0.2160, indirecto (vecinos) -0.2720, total -0.4880
+    Lluvia anual (+100 mm): directo -0.0431, indirecto (vecinos) -0.0543, total -0.0974
+
+PARTE 2 - z_lluvia
+  OLS: R² = 0.068; I de Moran de residuos = 0.045 (p = 0.1479)
+  LM-lag p = 0.1715; LM-error p = 0.2409; robusto LM-lag p = 0.1746; robusto LM-error p = 0.2455
+  AIC: OLS 892.3 | SAR 892.6 (rho = 0.121) | SEM 891.0 (lambda = 0.106)
+  Efectos del SAR:
+    Pendiente media (+10 %): directo -0.2264, indirecto (vecinos) -0.0303, total -0.2567
+    Lluvia anual (+100 mm): directo 0.0000, indirecto (vecinos) 0.0000, total 0.0000
+
+Coeficientes:
+   respuesta modelo                variable    coef     ee  p_valor
+log_densidad    OLS               Constante  7.6184 0.6445   0.0000
+log_densidad    OLS Pendiente media (+10 %) -0.3285 0.0318   0.0000
+log_densidad    OLS  Lluvia anual (+100 mm) -0.0980 0.0346   0.0050
+log_densidad    SAR               Constante  3.1695 0.6749   0.0000
+log_densidad    SAR Pendiente media (+10 %) -0.1963 0.0324   0.0000
+log_densidad    SAR  Lluvia anual (+100 mm) -0.0392 0.0289   0.1752
+log_densidad    SAR               rho (W·y)  0.5976 0.0581   0.0000
+log_densidad    SEM               Constante  6.9351 0.9163   0.0000
+log_densidad    SEM Pendiente media (+10 %) -0.3587 0.0447   0.0000
+log_densidad    SEM  Lluvia anual (+100 mm) -0.0607 0.0487   0.2124
+log_densidad    SEM            lambda (W·u)  0.6335 0.0586   0.0000
+    z_lluvia    OLS               Constante  0.9912 1.1821   0.4025
+    z_lluvia    OLS Pendiente media (+10 %) -0.2544 0.0584   0.0000
+    z_lluvia    OLS  Lluvia anual (+100 mm) -0.0015 0.0635   0.9809
+    z_lluvia    SAR               Constante  0.8490 1.1734   0.4694
+    z_lluvia    SAR Pendiente media (+10 %) -0.2257 0.0603   0.0002
+    z_lluvia    SAR  Lluvia anual (+100 mm)  0.0000 0.0629   0.9999
+    z_lluvia    SAR               rho (W·y)  0.1205 0.0914   0.1872
+    z_lluvia    SEM               Constante  1.0003 1.2732   0.4321
+    z_lluvia    SEM Pendiente media (+10 %) -0.2453 0.0628   0.0001
+    z_lluvia    SEM  Lluvia anual (+100 mm) -0.0031 0.0684   0.9644
+    z_lluvia    SEM            lambda (W·u)  0.1064 0.0929   0.2522

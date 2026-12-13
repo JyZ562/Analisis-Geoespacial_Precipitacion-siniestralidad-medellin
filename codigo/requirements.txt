@@ -9,3 +9,7 @@ matplotlib
 rasterio
 scikit-learn
 statsmodels
+libpysal
+esda
+spreg
+mgwr
