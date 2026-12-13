@@ -53,7 +53,7 @@ python codigo/02_patrones_puntos/02c_dbscan_puntos_criticos.py
 ### 3. Puntos críticos (02c)
 
 - **79 puntos críticos** que concentran **13.224 siniestros, el 17 %** de los urbanos.
-- Casi todos están sobre los grandes corredores: la Autopista Sur/Norte, la Regional y la avenida del Ferrocarril. **53 están en terreno plano**, 21 en ondulado y 5 en montañoso.
+- En el mapa se ven alineados sobre el corredor norte-sur del río. **53 están en terreno plano**, 21 en ondulado y 5 en montañoso.
 - **Comparados con el resto,** tienen un poco más de siniestros en día lluvioso (52,9 % contra 51,9 %) y menos graves (80,6 % contra 83,9 %): allí son más frecuentes los choques leves.
 - **Los 5 con más siniestros:** Caribe (496), Los Conquistadores (338), El Chagualo (326), Castilla (324) y Terminal de Transporte (317).
 
