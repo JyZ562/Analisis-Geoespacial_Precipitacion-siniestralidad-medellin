@@ -58,7 +58,7 @@ if __name__ == "__main__":
     estaciones = gpd.read_file(CARPETA / "estaciones_siata.gpkg").set_index("codigo")
     lluvia = pd.read_csv(CARPETA / "lluvia_diaria_estaciones.csv", parse_dates=["fecha"])
 
-    v = s[(s["gravedad"] != "SOLO DAÑOS") & (s["tipo"] == "urbano")]
+    v = s[(s["con_victimas"] == 1) & (s["tipo"] == "urbano")]       # base de análisis
 
     # ---------------- lluvia diaria en el centroide de cada barrio (IDW) ---
     xy = np.column_stack([barrios.centroid.x, barrios.centroid.y])

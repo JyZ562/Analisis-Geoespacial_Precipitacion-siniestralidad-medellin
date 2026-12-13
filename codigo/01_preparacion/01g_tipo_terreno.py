@@ -18,8 +18,9 @@ no a la pendiente longitudinal de la vía. Los límites se toman así:
 Qué hace:
     1. Clasifica la pendiente en el punto de cada siniestro -> terreno
     2. Clasifica la pendiente media de cada barrio/vereda -> terreno_barrio
-    3. Imprime cuántos siniestros hay en cada tipo y qué proporción fue grave
-       (con heridos o muertos) en días secos y lluviosos.
+    3. Imprime, para la base de análisis (siniestros con víctimas), cuántos
+       hay en cada tipo de terreno y qué % tuvo muertos en días secos y
+       lluviosos (descriptivo; el análisis con controles está en el paso 3).
 
 Entradas y salidas (datos/procesados/):
     siniestros_preparados.gpkg   se le agrega la columna terreno
@@ -58,19 +59,20 @@ if __name__ == "__main__":
 
     # ---------------------------------------------------------- resumen ---
     orden = pd.CategoricalDtype(TIPOS, ordered=True)
-    t = siniestros["terreno"].astype(orden)
+    base = siniestros[siniestros["con_victimas"] == 1].copy()      # base de análisis
+    base["muerto"] = (base["gravedad"] == "MUERTO").astype(int)
+    t = base["terreno"].astype(orden)
 
     tabla = pd.DataFrame({
         "siniestros": t.value_counts().reindex(TIPOS),
         "% del total": (t.value_counts(normalize=True).reindex(TIPOS) * 100).round(1),
-        "% graves, día seco": (siniestros[siniestros["dia_lluvioso"] == 0]
-                               .groupby(t, observed=False)["grave"].mean() * 100).round(1),
-        "% graves, día lluvioso": (siniestros[siniestros["dia_lluvioso"] == 1]
-                                   .groupby(t, observed=False)["grave"].mean() * 100).round(1),
-        "muertos": siniestros[siniestros["gravedad"] == "MUERTO"]
-                   .groupby(t, observed=False).size(),
+        "muertos": base.groupby(t, observed=False)["muerto"].sum(),
+        "% con muertos, día seco": (base[base["dia_lluvioso"] == 0]
+                                    .groupby(t, observed=False)["muerto"].mean() * 100).round(2),
+        "% con muertos, día lluvioso": (base[base["dia_lluvioso"] == 1]
+                                        .groupby(t, observed=False)["muerto"].mean() * 100).round(2),
     })
-    print("Siniestros por tipo de terreno (INVÍAS):")
+    print("Siniestros con víctimas por tipo de terreno (INVÍAS):")
     print(tabla.to_string())
 
     tb = barrios["terreno_barrio"].astype(orden)

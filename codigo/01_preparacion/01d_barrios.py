@@ -83,8 +83,10 @@ if __name__ == "__main__":
     print(f"Asignados al barrio más cercano:       {len(cercanos):,} "
           f"(distancia máx. {cercanos['dist_borde_m'].max():.0f} m)")
     print(f"Siniestros en la capa final:           {len(unidos):,}")
-    print(f"Siniestros en zona urbana:             {(unidos['tipo'] == 'urbano').mean():.1%}")
-    conteo = unidos.groupby("cod_barrio_cat").size()
-    print(f"Barrios/veredas sin ningún siniestro:  {len(barrios) - len(conteo)}")
-    print(f"Siniestros por barrio: mediana {conteo.median():.0f}, máx {conteo.max():,} "
-          f"({unidos.loc[unidos['cod_barrio_cat'] == conteo.idxmax(), 'barrio_cat'].iloc[0]})")
+    base = unidos[unidos["con_victimas"] == 1]
+    print(f"Base de análisis (con víctimas):       {len(base):,}")
+    print(f"  en zona urbana:                      {(base['tipo'] == 'urbano').mean():.1%}")
+    conteo = base.groupby("cod_barrio_cat").size()
+    print(f"Barrios/veredas sin siniestros con víctimas: {len(barrios) - len(conteo)}")
+    print(f"Siniestros con víctimas por barrio: mediana {conteo.median():.0f}, máx {conteo.max():,} "
+          f"({base.loc[base['cod_barrio_cat'] == conteo.idxmax(), 'barrio_cat'].iloc[0]})")

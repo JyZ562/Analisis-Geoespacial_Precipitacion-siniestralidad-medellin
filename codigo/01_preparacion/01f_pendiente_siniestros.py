@@ -181,10 +181,10 @@ if __name__ == "__main__":
     fig.savefig(figura, dpi=160)
 
     # ---------------------------------------------------------- resumen ---
-    p = siniestros["pendiente_pct"]
+    p = siniestros.loc[siniestros["con_victimas"] == 1, "pendiente_pct"]     # base de análisis
     print(f"Mosaico: {dem.shape[1]} x {dem.shape[0]} celdas de {CELDA:.0f} m; "
           f"elevación {np.nanmin(dem):.0f} a {np.nanmax(dem):.0f} m")
-    print(f"Siniestros con pendiente: {p.notna().sum():,} de {len(p):,}")
+    print(f"Siniestros con víctimas con pendiente: {p.notna().sum():,} de {len(p):,}")
     print(f"Pendiente en los siniestros: mediana {p.median():.1f} %, "
           f"p90 {p.quantile(0.9):.1f} %, máx {p.max():.1f} %")
     print("Siniestros por rango de pendiente:")

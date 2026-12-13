@@ -9,7 +9,7 @@ Idea:
         eps         = 50 m   radio de búsqueda alrededor de cada punto
         min_samples = 100    siniestros mínimos dentro de ese radio para que
                              el punto sea "núcleo" de un cluster
-    Con 3 años de datos, 100 siniestros en 50 m son unos 33 por año en el
+    Con 3 años de datos, 100 siniestros con víctimas en 50 m son unos 33 por año en el
     mismo sitio: es la escala de una intersección o un tramo crítico.
 
     El 83 % de los siniestros comparte coordenada con otro (misma intersección
@@ -18,7 +18,7 @@ Idea:
     tiene (sample_weight). El resultado es el mismo que con todos los puntos.
 
 Luego, para cada punto crítico se calcula:
-    - número de siniestros, % en día lluvioso, % graves (heridos o muertos)
+    - número de siniestros, % en día lluvioso, % con muertos
     - pendiente mediana y tipo de terreno más frecuente
     - barrio y comuna
     y se compara lo que pasa dentro de los puntos críticos con lo de afuera.
@@ -65,7 +65,8 @@ def moda(serie):
 
 if __name__ == "__main__":
     s = gpd.read_file(CARPETA / "siniestros_preparados.gpkg")
-    s = s[s["tipo"] == "urbano"].reset_index(drop=True)
+    s = s[(s["tipo"] == "urbano") & (s["con_victimas"] == 1)].reset_index(drop=True)   # base de análisis
+    s["muerto"] = (s["gravedad"] == "MUERTO").astype(int)
     area = gpd.read_file(CARPETA / "area_urbana.gpkg")
     barrios = gpd.read_file(CARPETA / "barrios.gpkg")
 
@@ -82,7 +83,7 @@ if __name__ == "__main__":
     tabla = c.groupby("cluster").agg(
         siniestros=("grave", "size"),
         pct_dia_lluvioso=("dia_lluvioso", "mean"),
-        pct_graves=("grave", "mean"),
+        pct_con_muertos=("muerto", "mean"),
         muertos=("gravedad", lambda g: (g == "MUERTO").sum()),
         pendiente_mediana=("pendiente_pct", "median"),
         terreno=("terreno", moda),
@@ -91,7 +92,7 @@ if __name__ == "__main__":
         x=("geometry", lambda g: g.x.mean()),
         y=("geometry", lambda g: g.y.mean()),
     )
-    tabla[["pct_dia_lluvioso", "pct_graves"]] *= 100
+    tabla[["pct_dia_lluvioso", "pct_con_muertos"]] *= 100
     tabla = tabla.round(1).sort_values("siniestros", ascending=False)
     tabla.insert(0, "ranking", range(1, len(tabla) + 1))
     tabla.to_csv(AQUI / "puntos_criticos.csv")
@@ -113,9 +114,12 @@ if __name__ == "__main__":
                         c=tabla["pct_dia_lluvioso"], cmap=DIVERGENTE,
                         norm=TwoSlopeNorm(promedio_lluvia, promedio_lluvia - lim, promedio_lluvia + lim),
                         edgecolor="white", linewidth=1, zorder=3)
-    for _, fila in tabla.head(5).iterrows():
+    for k, (_, fila) in enumerate(tabla.head(5).iterrows()):
+        # posición de cada etiqueta (derecha/izquierda, arriba/abajo) para que no se encimen
+        dx, dy = [(12, 14), (-10, 4), (-12, -10), (-10, 4), (14, -14)][k]
         ax.annotate(f"{int(fila['ranking'])}. {fila['barrio']} ({int(fila['siniestros'])})",
-                    (fila["x"], fila["y"]), xytext=(9, 4), textcoords="offset points",
+                    (fila["x"], fila["y"]), xytext=(dx, dy),
+                    textcoords="offset points", ha="left" if dx > 0 else "right",
                     fontsize=8.5, color=TINTA,
                     bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.8))
     ax.set_aspect("equal"); ax.set_axis_off()
@@ -126,7 +130,7 @@ if __name__ == "__main__":
     barra.ax.tick_params(labelsize=8, colors=TINTA_SUAVE, length=0)
     fig.suptitle(f"{len(tabla)} puntos críticos de siniestralidad (DBSCAN)",
                  x=0.03, ha="left", fontsize=13.5, color=TINTA, y=0.965)
-    fig.text(0.03, 0.915, f"eps = {EPS} m, mínimo {MIN_SAMPLES} siniestros. Tamaño del círculo = "
+    fig.text(0.03, 0.915, f"eps = {EPS} m, mínimo {MIN_SAMPLES} siniestros con víctimas. Tamaño del círculo = "
              "número de siniestros. Gris claro: siniestros fuera de clusters.",
              fontsize=9, color=TINTA_SUAVE)
     fig.savefig(FIGURA, dpi=160)
@@ -137,13 +141,13 @@ if __name__ == "__main__":
     print(f"Siniestros dentro de puntos críticos: {s['en_cluster'].sum():,} "
           f"({s['en_cluster'].mean():.1%})")
     comp = s.groupby("en_cluster").agg(pct_lluvioso=("dia_lluvioso", "mean"),
-                                       pct_graves=("grave", "mean"),
+                                       pct_con_muertos=("muerto", "mean"),
                                        pendiente_mediana=("pendiente_pct", "median"))
-    comp[["pct_lluvioso", "pct_graves"]] *= 100
+    comp[["pct_lluvioso", "pct_con_muertos"]] *= 100
     comp.index = comp.index.map({False: "fuera de puntos críticos", True: "en puntos críticos"})
     print("\nComparación:")
-    print(comp.round(1).to_string())
+    print(comp.round(2).to_string())
     print("\nTerreno de los puntos críticos:", tabla["terreno"].value_counts().to_dict())
     print("\nLos 10 puntos críticos con más siniestros:")
-    print(tabla.head(10)[["siniestros", "pct_dia_lluvioso", "pct_graves", "muertos",
+    print(tabla.head(10)[["siniestros", "pct_dia_lluvioso", "pct_con_muertos", "muertos",
                           "pendiente_mediana", "terreno", "barrio", "comuna"]].to_string())

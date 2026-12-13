@@ -77,7 +77,8 @@ if __name__ == "__main__":
     area = urbano.union_all()
     gpd.GeoDataFrame({"zona": ["urbana"]}, geometry=[area], crs=barrios.crs).to_file(
         CARPETA / "area_urbana.gpkg", driver="GPKG")
-    s = siniestros[siniestros["tipo"] == "urbano"]
+    # base de análisis: siniestros con víctimas, zona urbana
+    s = siniestros[(siniestros["tipo"] == "urbano") & (siniestros["con_victimas"] == 1)]
 
     xmin, ymin, xmax, ymax = area.bounds
     xedges = np.arange(xmin - 500, xmax + 500 + CELDA, CELDA)
@@ -122,7 +123,7 @@ if __name__ == "__main__":
     fig.text(0.99, 0.03, "C: rojo = la zona pesa más cuando llueve; azul = pesa más en seco. "
              "Ojo: parte del patrón se debe a que en el sur y occidente llueve más días.",
              ha="right", fontsize=8.5, color=TINTA_SUAVE)
-    fig.suptitle(f"Densidad kernel (KDE gaussiano, h = {H:.0f} m) de los siniestros urbanos, 2022–2024",
+    fig.suptitle(f"Densidad kernel (KDE gaussiano, h = {H:.0f} m) de los siniestros urbanos con víctimas, 2022–2024",
                  x=0.01, ha="left", fontsize=13.5, color=TINTA, y=0.97)
     fig.savefig(FIGURA, dpi=160)
 
@@ -158,8 +159,6 @@ if __name__ == "__main__":
     #     exceso    = observado - esperado (puntos porcentuales)
     # El % de días lluviosos se calcula con el mismo IDW del paso 1c, en el
     # centroide de cada comuna, día por día.
-    # Se hace con todos los siniestros y solo con los que tienen víctimas
-    # (heridos o muertos), que son comparables entre los tres años.
     import sys
     from importlib import import_module
     import pandas as pd
@@ -195,9 +194,8 @@ if __name__ == "__main__":
 
     print("\n% de días lluviosos por año (promedio de comunas):")
     print((p_dias.groupby("anio").mean() * 100).round(1).to_string())
-    victimas = s[s["gravedad"] != "SOLO DAÑOS"]
-    tabla = exceso(s, "todos").join(exceso(victimas, "victimas"))
-    tabla = (tabla[tabla["siniestros_todos"] >= 500].round(1)
+    tabla = exceso(s, "victimas")
+    tabla = (tabla[tabla["siniestros_victimas"] >= 500].round(1)
              .sort_values("exceso_victimas", ascending=False))
     tabla.to_csv(AQUI / "comunas_exceso_lluvia.csv")
     print("\nComunas (>= 500 siniestros):")

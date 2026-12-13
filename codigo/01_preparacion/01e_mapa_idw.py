@@ -109,14 +109,14 @@ if __name__ == "__main__":
     est_dia = estaciones.set_index("codigo").loc[datos_dia.index]
     xy_dia = np.column_stack([est_dia.geometry.x, est_dia.geometry.y])
     z_dia = superficie(xy_dia, datos_dia["lluvia_mm"].to_numpy(), gx, gy, dentro)
-    sin_dia = siniestros[siniestros["fecha"] == dia]
+    sin_dia = siniestros[(siniestros["fecha"] == dia) & (siniestros["con_victimas"] == 1)]
 
     # --------------------------------------------------------- figura ---
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 6.6), facecolor="white")
     dibujar(ax1, xs, ys, z_media, "A. Lluvia media diaria, 2022–2024",
             "mm/día", est_cerca)
     dibujar(ax2, xs, ys, z_dia,
-            f"B. Día más lluvioso: {dia:%d/%m/%Y} ({len(sin_dia)} siniestros)",
+            f"B. Día más lluvioso: {dia:%d/%m/%Y} ({len(sin_dia)} siniestros con víctimas)",
             "mm en el día", est_cerca)
     ax2.scatter(sin_dia.geometry.x, sin_dia.geometry.y, s=14, color=TINTA,
                 edgecolor="white", linewidth=0.6, zorder=3, label="Siniestro de ese día")

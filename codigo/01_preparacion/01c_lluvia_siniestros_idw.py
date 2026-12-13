@@ -99,8 +99,11 @@ if __name__ == "__main__":
     siniestros.to_file(CARPETA / "siniestros_lluvia.gpkg", driver="GPKG")
 
     # ---------------------------------------------------------- resumen ---
+    # (la lluvia se interpola para todos; el resumen es de la base de análisis)
     print(f"Siniestros con lluvia interpolada:  {siniestros['lluvia_mm'].notna().sum():,} "
           f"de {len(siniestros):,}")
+    siniestros = siniestros[siniestros["con_victimas"] == 1]
+    print(f"Base de análisis (con víctimas):     {len(siniestros):,}")
     print(f"Siniestros en día lluvioso (>1 mm): {siniestros['dia_lluvioso'].sum():,} "
           f"({siniestros['dia_lluvioso'].mean():.1%})")
     print(f"Distancia a la estación más cercana: mediana "

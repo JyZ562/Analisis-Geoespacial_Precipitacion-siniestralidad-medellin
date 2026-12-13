@@ -125,7 +125,7 @@ def preparar(s):
     s["log_lluvia"] = np.log1p(s["lluvia_mm"])
     s["pendiente_10"] = s["pendiente_pct"] / 10
     datos_a = s[(s["anio"] == 2022) & (s["clase"] == "Choque")]
-    datos_b = s[s["gravedad"] != "SOLO DAÑOS"]
+    datos_b = s[s["con_victimas"] == 1]                          # base de análisis
     return datos_a, datos_b
 
 

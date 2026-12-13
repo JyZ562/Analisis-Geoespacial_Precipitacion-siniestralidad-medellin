@@ -88,7 +88,7 @@ def clark_evans(xy, area_m2):
 
 if __name__ == "__main__":
     s = gpd.read_file(CARPETA / "siniestros_preparados.gpkg")
-    s = s[s["tipo"] == "urbano"]
+    s = s[(s["tipo"] == "urbano") & (s["con_victimas"] == 1)]      # base de análisis
     area = gpd.read_file(CARPETA / "area_urbana.gpkg").geometry.iloc[0]
     A = area.area
     print(f"Área urbana: {A / 1e6:.1f} km²")
@@ -137,11 +137,11 @@ if __name__ == "__main__":
     ax.legend(frameon=False, loc="lower left", fontsize=9.5, labelcolor=TINTA)
     fig.suptitle("Función L de Ripley: los siniestros están agrupados a todas las escalas",
                  x=0.02, ha="left", fontsize=13, color=TINTA, y=0.96)
-    fig.text(0.02, 0.85, f"Muestra aleatoria de {N_MUESTRA:,} siniestros urbanos por grupo. "
+    fig.text(0.02, 0.85, f"Muestra aleatoria de {N_MUESTRA:,} siniestros urbanos con víctimas por grupo. "
              "Por encima de la banda gris = más agrupado que el azar.\n"
              "La banda baja con d por el efecto de borde (sin corrección).".replace(",", "."),
              fontsize=9, color=TINTA_SUAVE)
-    fig.text(0.02, 0.025, f"Índice de vecino más cercano (todos los siniestros urbanos): R = {R:.2f} "
+    fig.text(0.02, 0.025, f"Índice de vecino más cercano (siniestros urbanos con víctimas): R = {R:.2f} "
              f"(observado {obs:.0f} m vs. {esp:.0f} m esperado bajo CSR).",
              fontsize=8.5, color=TINTA_SUAVE)
     fig.savefig(FIGURA, dpi=160)

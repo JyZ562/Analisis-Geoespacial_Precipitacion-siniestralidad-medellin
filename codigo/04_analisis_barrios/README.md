@@ -9,7 +9,7 @@ python codigo/04_analisis_barrios/04c_regresion_espacial.py
 python codigo/04_analisis_barrios/04d_gwr.py
 ```
 
-**Datos:** los 267 barrios urbanos y los 64.304 siniestros urbanos con víctimas, que son los únicos registrados igual en 2022, 2023 y 2024 (ver paso 3).
+**Datos:** los 267 barrios urbanos y los 64.244 siniestros urbanos con víctimas (base de análisis, sin duplicados; ver `datos/siniestros/depurados/`).
 
 **Matriz W** (`pesos.py`): contigüidad tipo Reina, estandarizada por filas. Cada barrio tiene 5,5 vecinos en promedio. Dos barrios sin vecinos (Alejandro Echavarría y la Cabecera de San Antonio de Prado) se conectan a su barrio más cercano.
 
@@ -22,14 +22,14 @@ python codigo/04_analisis_barrios/04d_gwr.py
 | `lluvia_anual_mm` | Lluvia media anual por IDW (1.610 a 2.461 mm) |
 | **`z_lluvia`** | **Índice de sensibilidad a la lluvia:** siniestros en día lluvioso observados menos esperados, en puntaje z. El esperado usa el % de días lluviosos de cada año en el barrio. z > 1,96 indica un exceso significativo. |
 
-En 33 barrios hay un exceso significativo de siniestros en días lluviosos; por azar se esperarían unos 7. El promedio de z es +0,45: la ciudad, en conjunto, tiene más siniestros cuando llueve.
+En 32 barrios hay un exceso significativo de siniestros en días lluviosos; por azar se esperarían unos 7. En 4 barrios hay un defecto significativo. El promedio de z es +0,45: la ciudad, en conjunto, tiene más siniestros cuando llueve.
 
 ## 1. Autocorrelación espacial (04b)
 
 | Variable | I de Moran | p (999 perm.) | Alto-Alto | Bajo-Bajo |
 |---|---|---|---|---|
 | Densidad de siniestros (log) | **0,500** | 0,001 | 48 barrios | 28 barrios |
-| Sensibilidad a la lluvia (z) | **0,114** | 0,006 | 13 barrios | 14 barrios |
+| Sensibilidad a la lluvia (z) | **0,115** | 0,006 | 13 barrios | 14 barrios |
 
 - **Densidad:**
   - Agrupamiento fuerte, con un I de Moran de 0,50.
@@ -49,7 +49,7 @@ En 33 barrios hay un exceso significativo de siniestros en días lluviosos; por 
 
 `n_victimas ~ pendiente + lluvia anual + offset(log área)`
 
-- **Hay una sobredispersión enorme:** la razón chi² de Pearson / gl es 81,5, cuando sin sobredispersión sería 1. Por eso Poisson no sirve y se usa la binomial negativa: el AIC baja de 23.115 a 3.261.
+- **Hay una sobredispersión enorme:** la razón chi² de Pearson / gl es 81,4, cuando sin sobredispersión sería 1. Por eso Poisson no sirve y se usa la binomial negativa: el AIC baja de 23.083 a 3.260.
 - **Binomial negativa:**
   - Cada +10 % de pendiente reduce la densidad de siniestros en 27 % (IRR 0,73; IC 0,69–0,77).
   - La lluvia anual no es significativa (IRR 0,95; p = 0,13).
@@ -60,14 +60,14 @@ En 33 barrios hay un exceso significativo de siniestros en días lluviosos; por 
 | Respuesta | Moran residuos OLS | LM robusto | Mejor modelo (AIC) | Pendiente (+10 %) |
 |---|---|---|---|---|
 | log densidad | 0,415 (p < 0,001) | solo error (p < 0,001) | **SEM** (AIC 483, contra OLS 568 y SAR 493), λ = 0,63 | −0,36 (p < 0,001) |
-| z lluvia | 0,045 (p = 0,15) | ninguno | **OLS** (los modelos espaciales no mejoran) | **−0,25 (p < 0,001)** |
+| z lluvia | 0,047 (p = 0,14) | ninguno | **OLS** (los modelos espaciales no mejoran) | **−0,26 (p < 0,001)** |
 
 - **Densidad: el modelo SEM es el mejor.**
   - La dependencia espacial está en lo no observado, sobre todo el tráfico, que no tenemos.
   - Ajustando por eso, cada +10 % de pendiente reduce la densidad un 30 % (exp(−0,36) = 0,70). La lluvia anual no es significativa.
   - En el SAR, el efecto de la pendiente se reparte en un efecto directo (−0,22) y uno indirecto sobre los vecinos (−0,27).
 - **Sensibilidad a la lluvia: depende de la pendiente.**
-  - Cada +10 % de pendiente reduce el z de exceso con lluvia en 0,25. **La lluvia aumenta los siniestros sobre todo en los barrios planos.**
+  - Cada +10 % de pendiente reduce el z de exceso con lluvia en 0,26. **La lluvia aumenta los siniestros sobre todo en los barrios planos.**
   - Después de controlar la pendiente no queda dependencia espacial, así que basta con OLS.
 
 ## 3. GWR (04d)
