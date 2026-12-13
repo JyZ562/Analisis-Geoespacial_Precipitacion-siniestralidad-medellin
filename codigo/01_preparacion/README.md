@@ -9,6 +9,7 @@ pip install -r codigo/requirements.txt
 python codigo/01_preparacion/01a_lluvia_estaciones.py
 python codigo/01_preparacion/01b_siniestros_geo.py
 python codigo/01_preparacion/01c_lluvia_siniestros_idw.py
+python codigo/01_preparacion/01d_mapa_idw.py
 ```
 
 | Script | Qué hace | Salida en `datos/procesados/` |
@@ -16,7 +17,8 @@ python codigo/01_preparacion/01c_lluvia_siniestros_idw.py
 | `01a_lluvia_estaciones.py` | Lee las 81 series diarias SIATA del ZIP y las coordenadas del Word, y las recorta a 2022–2024 | `lluvia_diaria_estaciones.csv`, `estaciones_siata.gpkg` |
 | `01b_siniestros_geo.py` | Convierte los siniestros depurados en puntos (EPSG:3116) y crea `grave` = 1 si hubo heridos o muertos | `siniestros.gpkg` |
 | `01c_lluvia_siniestros_idw.py` | Interpola con IDW (6 estaciones más cercanas, p = 2) la lluvia del día en el punto de cada siniestro y marca el día lluvioso (> 1 mm) | `siniestros_lluvia.gpkg` |
-| `01d_pendiente_siniestros.py` | *(pendiente)* Asigna a cada siniestro la pendiente del ráster | — |
+| `01d_mapa_idw.py` | Mapa de la superficie IDW: lluvia media diaria 2022–2024 y el día más lluvioso (16/09/2022) con sus siniestros | `figuras/mapa_idw.png` (en esta carpeta) |
+| `01e_pendiente_siniestros.py` | *(pendiente)* Asigna a cada siniestro la pendiente del ráster | — |
 
 ## Resultados
 
@@ -26,6 +28,8 @@ python codigo/01_preparacion/01c_lluvia_siniestros_idw.py
 - **Días lluviosos:** el 52,1 % de los siniestros ocurrió en un día con más de 1 mm de lluvia.
 - **Chequeo del IDW:** los agentes reportan la vía "Húmeda" en el 24,7 % de los siniestros de días lluviosos y en el 2,7 % de los de días secos. La lluvia interpolada coincide con lo observado en campo.
 - **Primer indicio sobre la gravedad:** en días lluviosos sube la proporción de siniestros con solo daños (20,2 % contra 12,6 % en días secos). Se analiza en el paso 3 con regresión logística.
+
+![Mapa IDW](figuras/mapa_idw.png)
 
 ## Limitaciones a tener en cuenta
 
