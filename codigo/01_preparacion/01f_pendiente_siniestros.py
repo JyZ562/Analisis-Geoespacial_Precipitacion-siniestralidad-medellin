@@ -38,6 +38,9 @@ Entradas:
 
 Salidas (datos/procesados/):
     pendiente_5m.tif               pendiente en %, 5 m, EPSG:9377
+    dem_5m.tif                     elevación a 5 m (metros, entero), EPSG:9377
+    Si el DEM de 1 m no está en datos/dem/, el script usa estos dos archivos
+    (que sí están en GitHub) para los pasos 3 y 4.
     siniestros_preparados.gpkg     se le agrega la columna pendiente_pct
     barrios.gpkg                   se le agregan pendiente_media_pct y elevacion_media_m
     codigo/01_preparacion/figuras/mapa_pendiente.png
@@ -47,6 +50,7 @@ Uso:
     python codigo/01_preparacion/01f_pendiente_siniestros.py
 """
 
+import glob
 from pathlib import Path
 
 import geopandas as gpd
@@ -113,19 +117,31 @@ def pendiente_horn(dem, celda=CELDA):
 
 # ----------------------------------------------------------- principal ---
 if __name__ == "__main__":
-    teselas = sorted(CARPETA_DEM.rglob("dem_medellin_*.tif"))
-    if not teselas:
-        raise SystemExit(f"No se encontraron teselas del DEM en {CARPETA_DEM}")
-    print(f"Teselas del DEM: {len(teselas)}")
+    # glob(recursive=True) también entra a carpetas que sean accesos directos o enlaces
+    teselas = sorted(glob.glob(str(CARPETA_DEM / "**" / "dem_medellin_*.tif"), recursive=True))
+    if teselas:
+        print(f"Teselas del DEM: {len(teselas)}")
+        dem, transform = mosaico_promedio(teselas)
+        pendiente = np.round(pendiente_horn(dem), 1)  # 0,1 % de precisión basta y el archivo pesa menos
 
-    dem, transform = mosaico_promedio(teselas)
-    pendiente = np.round(pendiente_horn(dem), 1)     # 0,1 % de precisión basta y el archivo pesa menos
-
-    perfil = dict(driver="GTiff", height=pendiente.shape[0], width=pendiente.shape[1],
-                  count=1, dtype="float32", crs=CRS_DEM, transform=transform,
-                  nodata=NODATA, compress="deflate", predictor=3, tiled=True)
-    with rasterio.open(CARPETA / "pendiente_5m.tif", "w", **perfil) as dst:
-        dst.write(np.where(np.isnan(pendiente), NODATA, pendiente), 1)
+        perfil = dict(driver="GTiff", height=pendiente.shape[0], width=pendiente.shape[1],
+                      count=1, dtype="float32", crs=CRS_DEM, transform=transform,
+                      nodata=NODATA, compress="deflate", predictor=3, tiled=True)
+        with rasterio.open(CARPETA / "pendiente_5m.tif", "w", **perfil) as dst:
+            dst.write(np.where(np.isnan(pendiente), NODATA, pendiente), 1)
+        # elevación a 5 m redondeada al metro (para el promedio por barrio sin el DEM de 1 m)
+        perfil_dem = dict(perfil, dtype="int16", nodata=-32768, predictor=2)
+        with rasterio.open(CARPETA / "dem_5m.tif", "w", **perfil_dem) as dst:
+            dst.write(np.where(np.isnan(dem), -32768, np.round(dem)).astype("int16"), 1)
+    else:
+        # Sin el DEM de 1 m (pesa 1,7 GB y no está en GitHub) se usan los rásteres de 5 m
+        # que este mismo script ya generó y que sí están en el repositorio.
+        print(f"No se encontró el DEM en {CARPETA_DEM}: se usan pendiente_5m.tif y dem_5m.tif")
+        with rasterio.open(CARPETA / "pendiente_5m.tif") as src:
+            pendiente = src.read(1, masked=True).filled(np.nan).astype("float32")
+            transform = src.transform
+        with rasterio.open(CARPETA / "dem_5m.tif") as src:
+            dem = src.read(1, masked=True).astype("float32").filled(np.nan)
 
     # 3. pendiente en cada siniestro (los puntos se pasan al CRS del ráster)
     siniestros = gpd.read_file(CARPETA / "siniestros_preparados.gpkg")
