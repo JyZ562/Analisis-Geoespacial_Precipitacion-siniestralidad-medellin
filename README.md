@@ -22,7 +22,8 @@ Cada siniestro toma el valor de pendiente de la celda donde ocurrió, junto con 
 ## Contenido
 
 - [`codigo/`](codigo/) — scripts del análisis, uno por carpeta y en orden:
-  - [`01_preparacion/`](codigo/01_preparacion/) — lluvia diaria SIATA, siniestros como puntos y lluvia del día interpolada con IDW en cada siniestro.
+  - [`01_preparacion/`](codigo/01_preparacion/) — lluvia diaria SIATA, siniestros como puntos, lluvia del día interpolada con IDW en cada siniestro y barrio catastral de cada siniestro.
+- [`datos/limites/`](datos/limites/) — límite de barrios y veredas catastrales de Medellín (GeoMedellín, shapefile en ZIP).
 - [`datos/procesados/`](datos/procesados/) — capas generadas por los scripts (GeoPackage y CSV, EPSG:3116).
 - [`presentacion/`](presentacion/) — presentación de la propuesta (PowerPoint).
 - [`datos/estaciones_pluviometricas/`](datos/estaciones_pluviometricas/) — series diarias de precipitación de 81 estaciones SIATA (ZIP con CSV) e inventario de estaciones SIATA, IDEAM y EPM (Word).

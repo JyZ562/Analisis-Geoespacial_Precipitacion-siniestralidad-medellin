@@ -1,5 +1,5 @@
 """
-Paso 1d - Mapa de la interpolación IDW de la lluvia.
+Paso 1e - Mapa de la interpolación IDW de la lluvia.
 
 Qué hace:
     Dibuja dos mapas de la superficie de lluvia interpolada con IDW, con la
@@ -7,19 +7,19 @@ Qué hace:
         A. Lluvia media diaria 2022-2024: IDW de la lluvia promedio de cada estación.
         B. El día más lluvioso del periodo, con los siniestros de ese día encima.
 
-    El área se recorta a la envolvente convexa de los siniestros más 500 m,
-    como aproximación del área urbana mientras llega la capa de barrios.
-    Cuando esté, se recorta con el límite oficial de GeoMedellín.
+    La superficie se recorta con el límite oficial de Medellín (paso 1d) y
+    encima se dibujan los barrios y veredas.
 
 Entradas (datos/procesados/):
-    estaciones_siata.gpkg, lluvia_diaria_estaciones.csv, siniestros_lluvia.gpkg
+    estaciones_siata.gpkg, lluvia_diaria_estaciones.csv,
+    siniestros_preparados.gpkg, barrios.gpkg, limite_medellin.gpkg
 
 Salida:
     codigo/01_preparacion/figuras/mapa_idw.png
 
 Uso:
     pip install matplotlib
-    python codigo/01_preparacion/01d_mapa_idw.py
+    python codigo/01_preparacion/01e_mapa_idw.py
 """
 
 import sys
@@ -89,11 +89,12 @@ def dibujar(ax, xs, ys, z, titulo, etiqueta_barra, estaciones):
 if __name__ == "__main__":
     estaciones = gpd.read_file(CARPETA / "estaciones_siata.gpkg")
     lluvia = pd.read_csv(CARPETA / "lluvia_diaria_estaciones.csv", parse_dates=["fecha"])
-    siniestros = gpd.read_file(CARPETA / "siniestros_lluvia.gpkg")
+    siniestros = gpd.read_file(CARPETA / "siniestros_preparados.gpkg")
+    barrios = gpd.read_file(CARPETA / "barrios.gpkg")
     siniestros["fecha"] = pd.to_datetime(siniestros["fecha"])
 
-    # área de dibujo: envolvente convexa de los siniestros + 500 m
-    area = siniestros.geometry.union_all().convex_hull.buffer(500)
+    # área de dibujo: límite oficial de Medellín
+    area = gpd.read_file(CARPETA / "limite_medellin.gpkg").geometry.iloc[0]
     xs, ys, gx, gy, dentro = grilla_en_area(area)
     est_cerca = estaciones[estaciones.distance(area) < 3000]      # solo para dibujar
 
@@ -121,6 +122,9 @@ if __name__ == "__main__":
                 edgecolor="white", linewidth=0.6, zorder=3, label="Siniestro de ese día")
 
     for ax in (ax1, ax2):
+        barrios.boundary.plot(ax=ax, color="white", linewidth=0.35, alpha=0.7, zorder=2)
+        gpd.GeoSeries([area]).boundary.plot(ax=ax, color=TINTA_SUAVE, linewidth=0.8, zorder=2)
+        ax.set_xlabel(""); ax.set_ylabel("")
         ax.set_xlim(area.bounds[0], area.bounds[2])
         ax.set_ylim(area.bounds[1], area.bounds[3])
     # una sola leyenda, debajo de los mapas, para no tapar estaciones
@@ -131,8 +135,8 @@ if __name__ == "__main__":
     fig.suptitle("Interpolación IDW de la lluvia SIATA en Medellín (6 estaciones más cercanas, p = 2)",
                  x=0.02, ha="left", fontsize=13.5, color=TINTA, y=0.975)
     fig.text(0.02, 0.025,
-             f"Grilla de {TAMANO_CELDA} m · EPSG:3116 · Área: envolvente de los siniestros + 500 m "
-             "(provisional, hasta tener el límite oficial de barrios).",
+             f"Grilla de {TAMANO_CELDA} m · EPSG:3116 · Líneas blancas: barrios y veredas (GeoMedellín). "
+             "Donde hay pocas estaciones (bordes rurales), la superficie es menos confiable.",
              fontsize=8.5, color=TINTA_SUAVE)
     fig.tight_layout(rect=(0, 0.09, 1, 0.95))
     fig.savefig(SALIDA, dpi=160)
