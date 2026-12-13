@@ -133,6 +133,7 @@ if __name__ == "__main__":
         perfil_dem = dict(perfil, dtype="int16", nodata=-32768, predictor=2)
         with rasterio.open(CARPETA / "dem_5m.tif", "w", **perfil_dem) as dst:
             dst.write(np.where(np.isnan(dem), -32768, np.round(dem)).astype("int16"), 1)
+        dem = np.round(dem)          # mismo redondeo que dem_5m.tif: resultados iguales con o sin el DEM
     else:
         # Sin el DEM de 1 m (pesa 1,7 GB y no está en GitHub) se usan los rásteres de 5 m
         # que este mismo script ya generó y que sí están en el repositorio.
