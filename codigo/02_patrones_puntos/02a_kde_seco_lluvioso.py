@@ -16,13 +16,13 @@ Idea:
     la siniestralidad cuando llueve (rojo) o cuando está seco (azul).
 
 Área de estudio:
-    Solo la zona urbana (barrios tipo "urbano", 97 % de los siniestros). Los
+    Solo los siniestros con víctimas de la zona urbana (barrios tipo "urbano", 97 % de la base). Los
     corregimientos son muy grandes y casi vacíos y distorsionarían el análisis.
 
 Cálculo:
     1. Se cuentan los siniestros en una grilla de 50 m (histograma 2D).
     2. Se suaviza con un filtro gaussiano de desviación h = 250 m. Esto es
-       equivalente a un KDE gaussiano, pero mucho más rápido con 79.000 puntos.
+       equivalente a un KDE gaussiano, pero mucho más rápido con 64.000 puntos.
 
 Entradas (datos/procesados/):
     siniestros_preparados.gpkg, barrios.gpkg

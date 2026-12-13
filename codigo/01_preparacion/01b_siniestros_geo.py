@@ -2,7 +2,7 @@
 Paso 1b - Convertir los siniestros depurados en una capa de puntos.
 
 Qué hace:
-    1. Lee la base de siniestralidad depurada (79.467 registros, 2022-2024).
+    1. Lee la base de siniestralidad depurada (79.395 registros, 2022-2024; ya sin duplicados).
     2. Convierte la fecha "01/ene/2022" a fecha real.
     3. Crea las variables de gravedad:
            grave        = 1 si hubo heridos o muertos, 0 si fue solo daños
@@ -15,7 +15,7 @@ Qué hace:
        de Medellín (coordenadas mal digitadas).
 
 BASE DE ANÁLISIS - siniestros con víctimas (heridos o muertos):
-    Los siniestros de "SOLO DAÑOS" solo están completos en 2022 (13.066);
+    Los siniestros de "SOLO DAÑOS" solo están completos en 2022 (13.058);
     en 2023 hay 85 y en 2024 ninguno, porque desde 2023 la base solo trae
     siniestros con víctimas. Para que los tres años sean comparables, todos
     los análisis usan los siniestros con víctimas (con_victimas = 1).

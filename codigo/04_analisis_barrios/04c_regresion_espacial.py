@@ -38,9 +38,8 @@ PARTE 2 - ¿Dónde aumenta la lluvia los siniestros? (barrios con >= 30 siniestr
 
 Entradas: datos/procesados/barrios_analisis.gpkg
 Salidas (codigo/04_analisis_barrios/):
-    conteo_poisson_nb.csv, regresion_espacial.csv,
-    regresion_espacial_comparacion.csv, logistica_barrios.csv,
-    regresion_espacial_resumen.txt
+    conteo_poisson_nb.csv, regresion_densidad.csv, regresion_densidad_aic.csv,
+    logistica_barrios.csv, regresion_espacial_resumen.txt
 
 Uso:
     pip install statsmodels libpysal esda spreg
@@ -71,10 +70,6 @@ X_VARS = ["pendiente_10", "lluvia_100"]
 NOMBRES_X = {"pendiente_10": "Pendiente media (+10 %)", "lluvia_100": "Lluvia anual (+100 mm)",
              "pct_dias_lluviosos": "% de días lluviosos (+1 punto)", "CONSTANT": "Constante",
              "W_log_densidad": "rho (W·y)", "lambda": "lambda (W·u)"}
-
-if (AQUI / "regresion_espacial.csv").exists():                 # salidas de la versión anterior
-    for viejo in ["regresion_espacial.csv", "regresion_espacial_comparacion.csv"]:
-        (AQUI / viejo).unlink()
 
 
 def coeficientes(nombre, modelo, tipo):
@@ -120,7 +115,7 @@ if __name__ == "__main__":
     # ======================================================= PARTE 1b ===
     y = b[["log_densidad"]].to_numpy()
     X = b[X_VARS].to_numpy()
-    ols = OLS(y, X, w=w, moran=True, spat_diag=True, name_y="log_densidad", name_x=X_VARS)
+    ols = OLS(y, X, name_y="log_densidad", name_x=X_VARS)        # el Moran de residuos se calcula aparte
     moran_ols = Moran((y.flatten() - ols.predy.flatten()), w, permutations=999)
     lag = ML_Lag(y, X, w=w, name_y="log_densidad", name_x=X_VARS)
     err = ML_Error(y, X, w=w, name_y="log_densidad", name_x=X_VARS)

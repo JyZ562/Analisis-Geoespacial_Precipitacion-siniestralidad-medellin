@@ -72,9 +72,6 @@ AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 CARPETA = RAIZ / "datos" / "procesados"
 (AQUI / "figuras").mkdir(exist_ok=True)
-for viejo in ["figuras/odds_ratios.png", "figuras/probabilidad_predicha.png",
-              "probabilidades_predichas.csv"]:                       # archivos de la versión anterior
-    (AQUI / viejo).unlink(missing_ok=True)
 
 TINTA, TINTA_SUAVE = "#1f1f1f", "#5c5c5c"
 COLOR_SECO, COLOR_LLUVIOSO = "#2370cd", "#c2410c"

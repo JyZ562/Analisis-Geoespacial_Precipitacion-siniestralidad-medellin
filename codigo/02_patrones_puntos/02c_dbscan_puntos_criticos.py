@@ -12,7 +12,7 @@ Idea:
     Con 3 años de datos, 100 siniestros con víctimas en 50 m son unos 33 por año en el
     mismo sitio: es la escala de una intersección o un tramo crítico.
 
-    El 83 % de los siniestros comparte coordenada con otro (misma intersección
+    El 81 % de los siniestros comparte coordenada con otro (misma intersección
     o dirección geocodificada). Para no repetir cálculos, se trabaja con las
     coordenadas únicas y se le da a cada una un peso igual a cuántos siniestros
     tiene (sample_weight). El resultado es el mismo que con todos los puntos.

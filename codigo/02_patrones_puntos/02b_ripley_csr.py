@@ -21,7 +21,7 @@ y de forma uniforme en el área urbana. Si se rechaza, hay agrupamiento.
    mismo polígono urbano. Como las simulaciones tienen el mismo borde que los
    datos, no hace falta corrección de borde para la prueba.
 
-   Con 79.000 puntos el conteo de pares es muy pesado, así que se usa una
+   Con 64.000 puntos el conteo de pares es muy pesado, así que se usa una
    muestra aleatoria de 3.000 siniestros por grupo (días secos y lluviosos).
 
 Entradas (datos/procesados/):
