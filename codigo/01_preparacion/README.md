@@ -16,7 +16,7 @@ python codigo/01_preparacion/01b_siniestros_geo.py
 python codigo/01_preparacion/01c_lluvia_siniestros_idw.py
 python codigo/01_preparacion/01d_barrios.py
 python codigo/01_preparacion/01e_mapa_idw.py
-python codigo/01_preparacion/01f_pendiente_siniestros.py   # necesita el DEM en datos/dem/
+python codigo/01_preparacion/01f_pendiente_siniestros.py   # usa el DEM de datos/dem/ o, si no está, los rásteres de 5 m
 python codigo/01_preparacion/01g_tipo_terreno.py
 ```
 
@@ -66,6 +66,6 @@ python codigo/01_preparacion/01g_tipo_terreno.py
 ## Limitaciones a tener en cuenta
 
 - **La lluvia es el total del día,** no la lluvia a la hora exacta del siniestro.
-- **El DTM (1,7 GB) no está en GitHub.** Va en `datos/dem/` en el computador, carpeta incluida en `.gitignore`. El resultado (`pendiente_5m.tif`) sí está en el repositorio.
+- **El DTM (1,7 GB) no está en GitHub.** Va en `datos/dem/` en el computador, carpeta incluida en `.gitignore`. Los resultados (`pendiente_5m.tif` y `dem_5m.tif`) sí están en el repositorio. **Si el DTM no está, `01f` usa esos dos archivos**, así que todo el flujo corre igual desde una copia nueva del repositorio.
 - **La pendiente de 5 m es la del terreno alrededor del punto.** Cerca de taludes, muros, puentes o viaductos puede no ser la pendiente de la vía.
 - **El inventario incluye estaciones lejanas,** como Samaná y Guatapé. No influyen porque el IDW solo usa las 6 estaciones más cercanas.
