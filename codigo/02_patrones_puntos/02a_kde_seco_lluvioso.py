@@ -146,11 +146,20 @@ if __name__ == "__main__":
     print(f"Correlación entre las dos superficies: r = {r:.3f}")
     # ------------------------------------------------ comparación justa por comuna ---
     # Una comuna donde llueve más días tendrá, por simple azar, más siniestros en
-    # días lluviosos. Por eso se compara:
-    #     % de sus siniestros en día lluvioso   vs   % de días que llovió en la comuna
+    # días lluviosos. Además, 2022 fue mucho más lluvioso que 2023 y 2024 y es el
+    # único año con siniestros de "solo daños" (desde 2023 la base solo trae
+    # siniestros con víctimas), así que también hay que controlar el año.
+    #
+    # Por eso se compara, en cada comuna:
+    #     observado = % de sus siniestros que ocurrió en día lluvioso
+    #     esperado  = % que se esperaría si los siniestros no dependieran de la
+    #                 lluvia = promedio de los % de días lluviosos de cada año en
+    #                 esa comuna, ponderado por cuántos siniestros tuvo cada año.
+    #     exceso    = observado - esperado (puntos porcentuales)
     # El % de días lluviosos se calcula con el mismo IDW del paso 1c, en el
-    # centroide de cada comuna, para los 1.096 días.
-    # exceso > 0: la comuna tiene más siniestros en días lluviosos de lo esperado.
+    # centroide de cada comuna, día por día.
+    # Se hace con todos los siniestros y solo con los que tienen víctimas
+    # (heridos o muertos), que son comparables entre los tres años.
     import sys
     from importlib import import_module
     import pandas as pd
@@ -161,23 +170,35 @@ if __name__ == "__main__":
     lluvia = pd.read_csv(CARPETA / "lluvia_diaria_estaciones.csv", parse_dates=["fecha"])
     comunas = urbano.dissolve("comuna_cat")
     xy_com = np.column_stack([comunas.centroid.x, comunas.centroid.y])
-    dias_lluviosos = np.zeros(len(comunas))
-    n_dias = 0
-    for _, d in lluvia.groupby("fecha"):
+    filas = []
+    for fecha, d in lluvia.groupby("fecha"):
         e = estaciones.loc[d["codigo"]]
         valores, _ = idw(np.column_stack([e.geometry.x, e.geometry.y]),
                          d["lluvia_mm"].to_numpy(), xy_com)
-        dias_lluviosos += valores > 1.0
-        n_dias += 1
+        filas.append(pd.DataFrame({"comuna_cat": comunas.index, "anio": fecha.year,
+                                   "lluvioso": valores > 1.0}))
+    p_dias = pd.concat(filas).groupby(["comuna_cat", "anio"])["lluvioso"].mean()
 
-    tabla = (s.groupby("comuna_cat")["dia_lluvioso"].agg(["mean", "size"])
-             .rename(columns={"mean": "pct_siniestros_dia_lluvioso", "size": "siniestros"}))
-    tabla["pct_dias_lluviosos"] = pd.Series(dias_lluviosos / n_dias, index=comunas.index)
-    tabla[["pct_siniestros_dia_lluvioso", "pct_dias_lluviosos"]] *= 100
-    tabla["exceso_pp"] = tabla["pct_siniestros_dia_lluvioso"] - tabla["pct_dias_lluviosos"]
-    tabla = tabla.query("siniestros >= 500").round(1).sort_values("exceso_pp", ascending=False)
+    def exceso(datos, sufijo):
+        n = datos.groupby(["comuna_cat", "anio"]).size()
+        esperado = (n * p_dias.reindex(n.index)).groupby("comuna_cat").sum() / n.groupby("comuna_cat").sum()
+        observado = datos.groupby("comuna_cat")["dia_lluvioso"].mean()
+        t = pd.DataFrame({f"siniestros_{sufijo}": n.groupby("comuna_cat").sum(),
+                          f"observado_{sufijo}": observado * 100,
+                          f"esperado_{sufijo}": esperado * 100})
+        t[f"exceso_{sufijo}"] = t[f"observado_{sufijo}"] - t[f"esperado_{sufijo}"]
+        n_tot = datos.groupby("anio").size()
+        p_tot = (datos.groupby(["comuna_cat", "anio"]).size() * p_dias.reindex(n.index)).sum() / len(datos)
+        print(f"Urbano ({sufijo}): observado {datos['dia_lluvioso'].mean() * 100:.1f} % en día lluvioso, "
+              f"esperado {p_tot * 100:.1f} % -> exceso {(datos['dia_lluvioso'].mean() - p_tot) * 100:+.1f} pp")
+        return t
+
+    print("\n% de días lluviosos por año (promedio de comunas):")
+    print((p_dias.groupby("anio").mean() * 100).round(1).to_string())
+    victimas = s[s["gravedad"] != "SOLO DAÑOS"]
+    tabla = exceso(s, "todos").join(exceso(victimas, "victimas"))
+    tabla = (tabla[tabla["siniestros_todos"] >= 500].round(1)
+             .sort_values("exceso_victimas", ascending=False))
     tabla.to_csv(AQUI / "comunas_exceso_lluvia.csv")
-    print("\nComunas (>= 500 siniestros): siniestros en día lluvioso vs días que llovió")
+    print("\nComunas (>= 500 siniestros):")
     print(tabla.to_string())
-    print(f"\nTotal urbano: {s['dia_lluvioso'].mean() * 100:.1f} % de los siniestros en día lluvioso; "
-          f"en promedio llovió {dias_lluviosos.mean() / n_dias * 100:.1f} % de los días")

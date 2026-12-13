@@ -24,6 +24,7 @@ Cada siniestro toma el valor de pendiente de la celda donde ocurrió, junto con 
 - [`codigo/`](codigo/) — scripts del análisis, uno por carpeta y en orden:
   - [`01_preparacion/`](codigo/01_preparacion/) — lluvia diaria SIATA, siniestros como puntos, lluvia del día interpolada con IDW, barrio catastral y pendiente del terreno (DTM de 1 m) en cada siniestro.
   - [`02_patrones_puntos/`](codigo/02_patrones_puntos/) — KDE de días secos y lluviosos, vecino más cercano, función L de Ripley y puntos críticos con DBSCAN.
+  - [`03_regresion_logistica/`](codigo/03_regresion_logistica/) — regresión logística de la gravedad: ¿hay víctimas? (2022, choques) y ¿hay muertos? (2022–2024), con lluvia × terreno y errores agrupados por barrio.
 - [`datos/limites/`](datos/limites/) — límite de barrios y veredas catastrales de Medellín (GeoMedellín, shapefile en ZIP).
 - [`datos/procesados/`](datos/procesados/) — capas generadas por los scripts (GeoPackage y CSV, EPSG:3116).
 - [`presentacion/`](presentacion/) — presentación de la propuesta (PowerPoint).

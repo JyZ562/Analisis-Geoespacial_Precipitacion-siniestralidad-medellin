@@ -37,15 +37,17 @@ python codigo/01_preparacion/01g_tipo_terreno.py
 - **Pendiente:** el DTM es de terreno (sin edificios), en EPSG:9377 y con elevaciones de 1.144 a 3.141 m. Todos los siniestros tienen valor de pendiente, con mediana de 5,1 % y p90 de 21,3 %. Por rangos: el 32,6 % es plano (< 3 %), el 32,0 % suave (3–8 %), el 17,5 % fuerte (8–15 %) y el 17,8 % muy fuerte (> 15 %). La pendiente media por barrio va de 1,7 % a 76,2 %.
 - **Tipo de terreno (INVÍAS):**
 
-  | Terreno | Siniestros | % | % graves, día seco | % graves, día lluvioso | Muertos |
+  | Terreno | Siniestros | % | % graves, día seco* | % graves, día lluvioso* | Muertos |
   |---|---|---|---|---|---|
   | Plano (0–5 %) | 39.556 | 49,8 | 85,1 | 76,8 | 234 |
   | Ondulado (5–25 %) | 33.944 | 42,7 | 89,4 | 82,3 | 213 |
   | Montañoso (25–75 %) | 5.892 | 7,4 | 91,6 | 85,5 | 35 |
   | Escarpado (> 75 %) | 75 | 0,1 | 86,8 | 89,2 | 1 |
 
+  \* Mezcla años con distinto registro de "solo daños": ver la corrección más abajo y el paso 3.
+
   Por pendiente media, los barrios y veredas quedan así: 33 planos (todos urbanos), 159 ondulados, 156 montañosos y 1 escarpado. Como el terreno escarpado solo tiene 75 siniestros, en los modelos conviene unirlo con el montañoso ("Montañoso o escarpado", > 25 %).
-- **Primer indicio sobre la gravedad:** en días lluviosos sube la proporción de siniestros con solo daños (20,2 % contra 12,6 % en días secos). Además, la proporción de siniestros graves sube con la pendiente, tanto en días secos (84 % en zonas planas contra 91 % con pendiente > 15 %) como en lluviosos (76 % contra 85 %). Con más pendiente también pesan menos los choques y más los atropellos. Todo esto se prueba en el paso 3 con regresión logística.
+- **⚠️ Corrección (descubierta en el paso 3):** los siniestros de **"solo daños" solo están completos en 2022** (13.066; en 2023 hay 85 y en 2024 ninguno: desde 2023 la base solo trae siniestros con víctimas). Además, 2022 fue mucho más lluvioso (≈ 60 % de días con lluvia, contra 40–44 % en 2023 y 2024). Por eso **los "% graves" de esta carpeta mezclan años y no deben interpretarse** como efecto de la lluvia o del terreno. Por ejemplo, la idea inicial de que con lluvia "sube la proporción de solo daños" salía sobre todo de que 2022 fue lluvioso *y* es el único año con solo daños. El análisis correcto, separando los datos donde la comparación es válida, está en el paso 3.
 
 ![Mapa IDW](figuras/mapa_idw.png)
 

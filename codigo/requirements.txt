@@ -8,3 +8,4 @@ openpyxl
 matplotlib
 rasterio
 scikit-learn
+statsmodels

@@ -31,22 +31,25 @@ python codigo/02_patrones_puntos/02c_dbscan_puntos_criticos.py
 
 - Las superficies KDE de días secos y lluviosos son casi iguales (correlación r = 0,98). La máxima densidad está en Caribe y en la Terminal del Norte.
 - El mapa de diferencia muestra el sur y el centro-occidente en rojo y el nororiente en azul. **Ojo:** parte de ese patrón se debe a que en el sur y el occidente llueve más días.
-- **Comparación justa:** en toda la zona urbana, el **52,1 % de los siniestros** ocurrió en día lluvioso, pero solo llovió el **48,1 % de los días**. **Llueve el 48 % de los días y ahí se concentra el 52 % de los siniestros.**
-- **Por comuna,** el exceso (% de siniestros en día lluvioso − % de días lluviosos) es mayor en comunas planas y de mucho tráfico:
+- **Comparación justa.** Una zona donde llueve más días tendrá, por azar, más siniestros en día lluvioso. Además, 2022 fue mucho más lluvioso (60 % de días con lluvia, contra 40 % en 2023 y 44 % en 2024) y es el año con más registros, porque es el único que incluye los "solo daños". Por eso se compara el **% observado** de siniestros en día lluvioso con el **% esperado**: el % de días lluviosos de cada comuna en cada año, ponderado por los siniestros de cada año.
+  - Todos los siniestros urbanos: **52,1 % observado contra 49,8 % esperado, un exceso de +2,3 puntos.**
+  - Solo los siniestros con víctimas, que son comparables entre años: **49,8 % contra 47,9 %, un exceso de +1,9 puntos.**
+  - **Interpretación:** los días con lluvia tienen algo más de siniestros de lo que les tocaría. El efecto es pequeño pero sistemático.
+- **Por comuna** (siniestros con víctimas), el exceso es mayor en comunas planas y de mucho tráfico, y nulo o negativo en las de ladera:
 
-| Comuna | % siniestros en día lluvioso | % días lluviosos | Exceso (pp) |
+| Comuna | Observado (%) | Esperado (%) | Exceso (pp) |
 |---|---|---|---|
-| La América | 53,8 | 46,6 | +7,2 |
-| Castilla | 51,5 | 44,5 | +7,0 |
-| El Poblado | 56,8 | 50,2 | +6,6 |
-| Laureles | 53,7 | 47,4 | +6,3 |
-| Guayabal | 54,4 | 48,7 | +5,6 |
+| La América | 51,6 | 46,7 | +4,9 |
+| Castilla | 49,1 | 45,0 | +4,1 |
+| Guayabal | 52,4 | 48,9 | +3,5 |
+| Laureles | 51,3 | 47,8 | +3,5 |
+| El Poblado | 54,1 | 50,7 | +3,4 |
 | … | | | |
-| Popular | 47,9 | 47,0 | +0,9 |
-| Villa Hermosa | 48,5 | 48,2 | +0,3 |
-| Santa Cruz | 44,9 | 45,3 | −0,4 |
+| Popular | 46,6 | 47,8 | −1,2 |
+| Villa Hermosa | 47,5 | 49,0 | −1,6 |
+| Santa Cruz | 43,9 | 45,9 | −2,0 |
 
-  Las comunas de ladera (Popular, Santa Cruz, Villa Hermosa) casi no tienen exceso. Una explicación posible: allí la lluvia no aumenta tanto la exposición, porque circulan menos carros y motos a alta velocidad. Además, **la pendiente pesa más en la gravedad (paso 1g) que en la frecuencia**.
+  La tabla completa, con todos los siniestros y con solo los que tienen víctimas, está en `comunas_exceso_lluvia.csv`. En las comunas de ladera la lluvia no aumenta el número de siniestros. Una explicación posible es que allí circulan menos vehículos a alta velocidad, pero con estos datos no se puede comprobar.
 
 ![KDE](figuras/kde_seco_lluvioso.png)
 
@@ -54,7 +57,7 @@ python codigo/02_patrones_puntos/02c_dbscan_puntos_criticos.py
 
 - **79 puntos críticos** que concentran **13.224 siniestros, el 17 %** de los urbanos.
 - En el mapa se ven alineados sobre el corredor norte-sur del río. **53 están en terreno plano**, 21 en ondulado y 5 en montañoso.
-- **Comparados con el resto,** tienen un poco más de siniestros en día lluvioso (52,9 % contra 51,9 %) y menos graves (80,6 % contra 83,9 %): allí son más frecuentes los choques leves.
+- **Comparados con el resto,** tienen un poco más de siniestros en día lluvioso (52,9 % contra 51,9 %) y una proporción algo menor de graves (80,6 % contra 83,9 %). Esta última comparación mezcla años con distinto registro de "solo daños"; ver el paso 3.
 - **Los 5 con más siniestros:** Caribe (496), Los Conquistadores (338), El Chagualo (326), Castilla (324) y Terminal de Transporte (317).
 
 ![DBSCAN](figuras/dbscan_puntos_criticos.png)
