@@ -6,3 +6,4 @@ pyogrio
 python-docx
 openpyxl
 matplotlib
+rasterio

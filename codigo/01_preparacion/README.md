@@ -1,6 +1,6 @@
 # Paso 1 - Preparación de los datos
 
-Temas del curso: datos espaciales, proyecciones (EPSG), GeoDataFrame, interpolación espacial (IDW).
+Temas del curso: datos espaciales, proyecciones (EPSG), GeoDataFrame, ráster, interpolación espacial (IDW).
 
 Los scripts se corren en orden desde la carpeta raíz del repositorio:
 
@@ -11,6 +11,7 @@ python codigo/01_preparacion/01b_siniestros_geo.py
 python codigo/01_preparacion/01c_lluvia_siniestros_idw.py
 python codigo/01_preparacion/01d_barrios.py
 python codigo/01_preparacion/01e_mapa_idw.py
+python codigo/01_preparacion/01f_pendiente_siniestros.py   # necesita el DEM en datos/dem/
 ```
 
 | Script | Qué hace | Salida en `datos/procesados/` |
@@ -20,7 +21,7 @@ python codigo/01_preparacion/01e_mapa_idw.py
 | `01c_lluvia_siniestros_idw.py` | Interpola con IDW (6 estaciones más cercanas, p = 2) la lluvia del día en el punto de cada siniestro y marca el día lluvioso (> 1 mm) | `siniestros_lluvia.gpkg` |
 | `01d_barrios.py` | Proyecta la capa de barrios y veredas de GeoMedellín (349 polígonos) y le asigna a cada siniestro su barrio con una unión espacial | `barrios.gpkg`, `limite_medellin.gpkg`, `siniestros_preparados.gpkg` |
 | `01e_mapa_idw.py` | Mapa de la superficie IDW recortada al límite de Medellín: lluvia media diaria 2022–2024 y el día más lluvioso (16/09/2022) con sus siniestros | `figuras/mapa_idw.png` (en esta carpeta) |
-| `01f_pendiente_siniestros.py` | *(pendiente)* Asigna a cada siniestro la pendiente del ráster | — |
+| `01f_pendiente_siniestros.py` | Une las 21 teselas del DTM de 1 m en un mosaico de 5 m, calcula la pendiente (%) con el método de Horn, la toma en cada siniestro y calcula la pendiente y elevación media de cada barrio | `pendiente_5m.tif`; agrega `pendiente_pct` a `siniestros_preparados.gpkg` y `pendiente_media_pct`, `elevacion_media_m` a `barrios.gpkg`; `figuras/mapa_pendiente.png` |
 
 ## Resultados
 
@@ -31,11 +32,16 @@ python codigo/01_preparacion/01e_mapa_idw.py
 - **Chequeo del IDW:** los agentes reportan la vía "Húmeda" en el 24,7 % de los siniestros de días lluviosos y en el 2,7 % de los de días secos. La lluvia interpolada coincide con lo observado en campo.
 - **Barrios:** los 79.467 siniestros quedaron asignados a un barrio o vereda catastral. 152 caían justo por fuera del límite, sobre vías limítrofes con municipios vecinos, a 111 m como máximo, y se asignaron al barrio más cercano. El 97,1 % está en zona urbana. Solo 12 de los 349 polígonos no tienen siniestros. La mediana es de 173 siniestros por barrio y el máximo, 1.382, está en Perpetuo Socorro.
 - **Por qué se usa la geometría y no el código de barrio de la base de Movilidad:** esos códigos coinciden con los de catastro solo en el 72 % de los casos, porque usan formatos como `Inst_8` o `511` en lugar de `0511`.
-- **Primer indicio sobre la gravedad:** en días lluviosos sube la proporción de siniestros con solo daños (20,2 % contra 12,6 % en días secos). Se analiza en el paso 3 con regresión logística.
+- **Pendiente:** el DTM es de terreno (sin edificios), en EPSG:9377 y con elevaciones de 1.144 a 3.141 m. Todos los siniestros tienen valor de pendiente, con mediana de 5,1 % y p90 de 21,3 %. Por rangos: el 32,6 % es plano (< 3 %), el 32,0 % suave (3–8 %), el 17,5 % fuerte (8–15 %) y el 17,8 % muy fuerte (> 15 %). La pendiente media por barrio va de 1,7 % a 76,2 %.
+- **Primer indicio sobre la gravedad:** en días lluviosos sube la proporción de siniestros con solo daños (20,2 % contra 12,6 % en días secos). Además, la proporción de siniestros graves sube con la pendiente, tanto en días secos (84 % en zonas planas contra 91 % con pendiente > 15 %) como en lluviosos (76 % contra 85 %). Con más pendiente también pesan menos los choques y más los atropellos. Todo esto se prueba en el paso 3 con regresión logística.
 
 ![Mapa IDW](figuras/mapa_idw.png)
+
+![Mapa de pendiente](figuras/mapa_pendiente.png)
 
 ## Limitaciones a tener en cuenta
 
 - La lluvia es el **total del día**, así que no indica si llovía a la hora exacta del siniestro.
+- **El DTM (1,7 GB) no está en GitHub.** Va en `datos/dem/` en el computador, carpeta incluida en `.gitignore`. El resultado (`pendiente_5m.tif`) sí está en el repositorio.
+- **La pendiente de 5 m es la del terreno alrededor del punto.** Cerca de taludes o muros puede salir más alta que la de la vía misma; por eso se usan rangos y no solo el valor exacto.
 - El inventario incluye estaciones lejanas, como Samaná y Guatapé. No influyen porque el IDW solo usa las 6 estaciones más cercanas, y para un siniestro en Medellín esas siempre están dentro del valle.
