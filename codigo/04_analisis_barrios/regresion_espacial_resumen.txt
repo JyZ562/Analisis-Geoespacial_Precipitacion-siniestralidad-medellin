@@ -1,6 +1,5 @@
-PARTE 1 - Conteo de siniestros con víctimas por barrio (offset log área)
+PARTE 1a - Conteo de siniestros con víctimas por barrio (offset log área)
   Sobredispersión Poisson (chi2 de Pearson / gl) = 81.4  (1 = sin sobredispersión)
-  alpha de la binomial negativa = 0.362
   AIC Poisson = 23083; AIC binomial negativa = 3260
            modelo                variable   IRR  IC95_inf  IC95_sup  p_valor       AIC
           Poisson Pendiente media (+10 %) 0.717     0.712     0.722    0.000 23082.695
@@ -9,43 +8,30 @@ Binomial negativa Pendiente media (+10 %) 0.729     0.690     0.770    0.000  32
 Binomial negativa  Lluvia anual (+100 mm) 0.949     0.886     1.015    0.128  3260.366
   I de Moran de los residuos de la binomial negativa = 0.387 (p = 0.001)
 
-PARTE 2 - log_densidad
-  OLS: R² = 0.316; I de Moran de residuos = 0.415 (p = 0.0000)
-  LM-lag p = 0.0000; LM-error p = 0.0000; robusto LM-lag p = 0.5270; robusto LM-error p = 0.0000
-  AIC: OLS 568.2 | SAR 493.1 (rho = 0.597) | SEM 482.7 (lambda = 0.633)
+PARTE 1b - log_densidad (267 barrios)
+  OLS: R² = 0.316; I de Moran de residuos = 0.415 (p = 0.001)
+  AIC: OLS 568.2 | SAR 493.1 (rho = 0.597) | SEM 482.7 (lambda = 0.633)  -> menor AIC: SEM
   Efectos del SAR:
     Pendiente media (+10 %): directo -0.2160, indirecto (vecinos) -0.2718, total -0.4878
     Lluvia anual (+100 mm): directo -0.0431, indirecto (vecinos) -0.0542, total -0.0973
+  Coeficientes:
+modelo                variable    coef     ee  p_valor
+   OLS               Constante  7.6159 0.6442   0.0000
+   OLS Pendiente media (+10 %) -0.3285 0.0318   0.0000
+   OLS  Lluvia anual (+100 mm) -0.0979 0.0346   0.0051
+   SAR               Constante  3.1702 0.6748   0.0000
+   SAR Pendiente media (+10 %) -0.1964 0.0324   0.0000
+   SAR  Lluvia anual (+100 mm) -0.0392 0.0289   0.1752
+   SAR               rho (W·y)  0.5974 0.0581   0.0000
+   SEM               Constante  6.9348 0.9158   0.0000
+   SEM Pendiente media (+10 %) -0.3588 0.0447   0.0000
+   SEM  Lluvia anual (+100 mm) -0.0607 0.0486   0.2121
+   SEM            lambda (W·u)  0.6333 0.0586   0.0000
 
-PARTE 2 - z_lluvia
-  OLS: R² = 0.068; I de Moran de residuos = 0.047 (p = 0.1388)
-  LM-lag p = 0.1622; LM-error p = 0.2280; robusto LM-lag p = 0.1794; robusto LM-error p = 0.2538
-  AIC: OLS 893.6 | SAR 893.8 (rho = 0.123) | SEM 892.2 (lambda = 0.109)
-  Efectos del SAR:
-    Pendiente media (+10 %): directo -0.2265, indirecto (vecinos) -0.0311, total -0.2575
-    Lluvia anual (+100 mm): directo 0.0006, indirecto (vecinos) 0.0001, total 0.0007
-
-Coeficientes:
-   respuesta modelo                variable    coef     ee  p_valor
-log_densidad    OLS               Constante  7.6159 0.6442   0.0000
-log_densidad    OLS Pendiente media (+10 %) -0.3285 0.0318   0.0000
-log_densidad    OLS  Lluvia anual (+100 mm) -0.0979 0.0346   0.0051
-log_densidad    SAR               Constante  3.1702 0.6748   0.0000
-log_densidad    SAR Pendiente media (+10 %) -0.1964 0.0324   0.0000
-log_densidad    SAR  Lluvia anual (+100 mm) -0.0392 0.0289   0.1752
-log_densidad    SAR               rho (W·y)  0.5974 0.0581   0.0000
-log_densidad    SEM               Constante  6.9348 0.9158   0.0000
-log_densidad    SEM Pendiente media (+10 %) -0.3588 0.0447   0.0000
-log_densidad    SEM  Lluvia anual (+100 mm) -0.0607 0.0486   0.2121
-log_densidad    SEM            lambda (W·u)  0.6333 0.0586   0.0000
-    z_lluvia    OLS               Constante  0.9796 1.1849   0.4091
-    z_lluvia    OLS Pendiente media (+10 %) -0.2552 0.0585   0.0000
-    z_lluvia    OLS  Lluvia anual (+100 mm) -0.0009 0.0637   0.9883
-    z_lluvia    SAR               Constante  0.8352 1.1758   0.4775
-    z_lluvia    SAR Pendiente media (+10 %) -0.2258 0.0605   0.0002
-    z_lluvia    SAR  Lluvia anual (+100 mm)  0.0006 0.0630   0.9927
-    z_lluvia    SAR               rho (W·y)  0.1233 0.0913   0.1766
-    z_lluvia    SEM               Constante  0.9898 1.2791   0.4390
-    z_lluvia    SEM Pendiente media (+10 %) -0.2458 0.0631   0.0001
-    z_lluvia    SEM  Lluvia anual (+100 mm) -0.0026 0.0687   0.9703
-    z_lluvia    SEM            lambda (W·u)  0.1094 0.0928   0.2381
+PARTE 2 - Regresión logística por barrio (251 barrios con >= 30 siniestros)
+  n_lluvioso / n_victimas ~ pendiente + % de días lluviosos
+                      variable     OR  IC95_inf  IC95_sup  p_valor
+       Pendiente media (+10 %) 0.9771    0.9629    0.9915   0.0019
+% de días lluviosos (+1 punto) 1.0386    1.0314    1.0458   0.0000
+  % de siniestros en día lluvioso predicho (con 47.6 % de días lluviosos): barrio con 5 % de pendiente = 50.3 %, con 40 % de pendiente = 48.3 %
+  I de Moran de los residuos = 0.054 (p = 0.068)

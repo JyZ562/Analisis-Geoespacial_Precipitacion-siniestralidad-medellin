@@ -14,16 +14,17 @@ Variables que se calculan por barrio:
     elevacion_media_m     elevación media (paso 1f)
     lluvia_anual_mm       lluvia media anual en el centroide (IDW del paso 1c)
 
-    Índice de sensibilidad a la lluvia (z_lluvia):
-        O = siniestros del barrio que ocurrieron en día lluvioso
-        E = los que se esperarían si la lluvia no influyera
-          = suma por año de (siniestros del año) x (% de días lluviosos de ese año en el barrio)
-        z_lluvia = (O - E) / raíz( suma n*p*(1-p) )
-    Es un puntaje z (como en estadística básica): 0 = la lluvia no cambia nada,
-    positivo = el barrio tiene más siniestros en días lluviosos de lo esperado,
-    > 1,96 = exceso significativo. Se usa z y no el porcentaje porque en los
-    barrios con pocos siniestros el porcentaje varía mucho por azar; el z ya
-    tiene en cuenta cuántos siniestros hay.
+    pct_siniestros_lluvioso  % de los siniestros del barrio que ocurrió en día lluvioso
+    pct_dias_lluviosos       % de los días 2022-2024 que llovió (> 1 mm) en el barrio
+
+    Exceso con lluvia (exceso_pp):
+        exceso_pp = pct_siniestros_lluvioso - pct_dias_lluviosos   (puntos porcentuales)
+        0 = la lluvia no cambia nada; positivo = el barrio tiene más siniestros
+        en días lluviosos de lo que le tocaría por cuántos días llueve.
+    En los barrios con pocos siniestros este porcentaje varía mucho por azar
+    (p. ej. con 5 siniestros, uno más en día lluvioso son 20 puntos). Por eso
+    los análisis del exceso (04b, 04c, 04d) usan los barrios con al menos 30
+    siniestros (columna usar_exceso).
 
 Entradas (datos/procesados/):
     siniestros_preparados.gpkg, barrios.gpkg, estaciones_siata.gpkg,
@@ -63,56 +64,49 @@ if __name__ == "__main__":
     # ---------------- lluvia diaria en el centroide de cada barrio (IDW) ---
     xy = np.column_stack([barrios.centroid.x, barrios.centroid.y])
     suma_mm = np.zeros(len(barrios))
-    lluviosos = {}                        # año -> conteo de días lluviosos por barrio
-    dias = {}
+    dias_lluviosos = np.zeros(len(barrios))
+    n_dias = 0
     for fecha, d in lluvia.groupby("fecha"):
         e = estaciones.loc[d["codigo"]]
         valores, _ = idw(np.column_stack([e.geometry.x, e.geometry.y]),
                          d["lluvia_mm"].to_numpy(), xy)
         suma_mm += valores
-        lluviosos[fecha.year] = lluviosos.get(fecha.year, 0) + (valores > 1.0)
-        dias[fecha.year] = dias.get(fecha.year, 0) + 1
-    n_dias = sum(dias.values())
+        dias_lluviosos += valores > 1.0
+        n_dias += 1
     barrios["lluvia_anual_mm"] = (suma_mm / n_dias * 365.25).round(0)
-    p_lluvia = pd.DataFrame({anio: lluviosos[anio] / dias[anio] for anio in dias},
-                            index=barrios["cod_barrio_cat"])          # filas: barrio, columnas: año
+    barrios["pct_dias_lluviosos"] = (dias_lluviosos / n_dias * 100).round(2)
 
     # ---------------------------------------------- conteos por barrio ---
     cod = "cod_barrio_cat"
-    n = v.groupby(cod).size()
-    n_anio = v.groupby([cod, "anio"]).size().unstack(fill_value=0).reindex(columns=p_lluvia.columns, fill_value=0)
-    O = v.groupby(cod)["dia_lluvioso"].sum()
-    n_anio = n_anio.reindex(p_lluvia.index, fill_value=0)
-    E = (n_anio * p_lluvia).sum(axis=1)
-    var = (n_anio * p_lluvia * (1 - p_lluvia)).sum(axis=1)
-
-    t = pd.DataFrame(index=p_lluvia.index)
-    t["n_victimas"] = n.reindex(t.index, fill_value=0)
+    t = pd.DataFrame(index=barrios[cod])
+    t["n_victimas"] = v.groupby(cod).size().reindex(t.index, fill_value=0)
     t["n_muertos"] = v[v["gravedad"] == "MUERTO"].groupby(cod).size().reindex(t.index, fill_value=0)
-    t["obs_lluvioso"] = O.reindex(t.index, fill_value=0)
-    t["esp_lluvioso"] = E.round(2)
-    t["z_lluvia"] = ((t["obs_lluvioso"] - E) / np.sqrt(var.replace(0, np.nan))).round(3)
-    t["pct_dias_lluviosos"] = (p_lluvia.mean(axis=1) * 100).round(1)
+    t["n_lluvioso"] = v.groupby(cod)["dia_lluvioso"].sum().reindex(t.index, fill_value=0)
 
     barrios = barrios.merge(t, left_on=cod, right_index=True, how="left")
-    anios = len(dias)
+    barrios["pct_siniestros_lluvioso"] = (barrios["n_lluvioso"] / barrios["n_victimas"] * 100).round(2)
+    barrios["exceso_pp"] = (barrios["pct_siniestros_lluvioso"] - barrios["pct_dias_lluviosos"]).round(2)
+    barrios["usar_exceso"] = (barrios["n_victimas"] >= 30).astype(int)
+    anios = 3
     barrios["densidad"] = (barrios["n_victimas"] / barrios["area_km2"] / anios).round(2)
     barrios["log_densidad"] = np.log1p(barrios["densidad"]).round(4)
 
     columnas = ["cod_barrio_cat", "barrio_cat", "cod_comuna_cat", "comuna_cat", "area_km2",
                 "n_victimas", "n_muertos", "densidad", "log_densidad", "pendiente_media_pct",
-                "terreno_barrio", "elevacion_media_m", "lluvia_anual_mm", "pct_dias_lluviosos",
-                "obs_lluvioso", "esp_lluvioso", "z_lluvia", "geometry"]
+                "terreno_barrio", "elevacion_media_m", "lluvia_anual_mm", "n_lluvioso",
+                "pct_siniestros_lluvioso", "pct_dias_lluviosos", "exceso_pp", "usar_exceso",
+                "geometry"]
     barrios = barrios[columnas]
     barrios.to_file(CARPETA / "barrios_analisis.gpkg", driver="GPKG")
     barrios.drop(columns="geometry").to_csv(AQUI / "barrios_analisis.csv", index=False)
 
     # ---------------------------------------------------------- resumen ---
+    u = barrios[barrios["usar_exceso"] == 1]
     print(f"Barrios urbanos: {len(barrios)}; siniestros con víctimas: {len(v):,}")
     print(barrios[["n_victimas", "densidad", "pendiente_media_pct", "lluvia_anual_mm",
-                   "z_lluvia"]].describe().round(2).to_string())
-    print(f"\nBarrios sin siniestros con víctimas: {(barrios['n_victimas'] == 0).sum()}")
-    print(f"Barrios con exceso significativo con lluvia (z > 1,96): {(barrios['z_lluvia'] > 1.96).sum()}")
-    print(f"Barrios con defecto significativo (z < -1,96): {(barrios['z_lluvia'] < -1.96).sum()}")
-    print(f"Correlación pendiente - z_lluvia: {barrios[['pendiente_media_pct', 'z_lluvia']].corr().iloc[0, 1]:.3f}")
+                   "pct_dias_lluviosos"]].describe().round(2).to_string())
+    print(f"\nBarrios con >= 30 siniestros (se usan para el exceso): {len(u)}")
+    print(u["exceso_pp"].describe().round(2).to_string())
+    print(f"Barrios con exceso > 0: {(u['exceso_pp'] > 0).sum()} de {len(u)}")
+    print(f"Correlación pendiente - exceso: {u[['pendiente_media_pct', 'exceso_pp']].corr().iloc[0, 1]:.3f}")
     print(f"Correlación pendiente - log densidad: {barrios[['pendiente_media_pct', 'log_densidad']].corr().iloc[0, 1]:.3f}")

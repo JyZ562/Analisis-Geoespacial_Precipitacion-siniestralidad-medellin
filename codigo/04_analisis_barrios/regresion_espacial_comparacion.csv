@@ -1,3 +1,0 @@
-respuesta,R2_OLS,AIC_OLS,AIC_SAR,AIC_SEM,rho_SAR,lambda_SEM,Moran_residuos_OLS,p_Moran_residuos,LM_lag_p,LM_error_p,RLM_lag_p,RLM_error_p
-log_densidad,0.3163,568.1949,493.0873,482.7142,0.5974,0.6333,0.415,0.0,0.0,0.0,0.527,0.0
-z_lluvia,0.068,893.602,893.7781,892.2249,0.1233,0.1094,0.0467,0.1388,0.1622,0.228,0.1794,0.2538

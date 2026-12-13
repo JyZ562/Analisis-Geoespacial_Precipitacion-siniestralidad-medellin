@@ -16,13 +16,14 @@ Idea:
     Las variables se estandarizan (media 0, desviación 1) para que los
     coeficientes sean comparables.
 
-    Un coeficiente local solo se pinta si es significativo, usando la
-    corrección de pruebas múltiples de da Silva y Fotheringham (2016),
-    que trae mgwr (filter_tvals).
+    Un coeficiente local solo se pinta si es significativo: |t| > 1,96
+    (el mismo criterio del 95 % de cualquier regresión).
 
 Se ajusta para las dos respuestas del paso 4c:
-    log_densidad  densidad de siniestros con víctimas
-    z_lluvia      sensibilidad a la lluvia
+    log_densidad  densidad de siniestros con víctimas (267 barrios)
+                  explicada por pendiente y lluvia anual
+    exceso_pp     exceso de siniestros en días lluviosos (251 barrios con
+                  >= 30 siniestros), explicado por pendiente y % de días lluviosos
 
 Entradas: datos/procesados/barrios_analisis.gpkg
 Salidas:
@@ -55,9 +56,10 @@ warnings.filterwarnings("ignore")
 TINTA, TINTA_SUAVE = "#1f1f1f", "#5c5c5c"
 DIVERGENTE = LinearSegmentedColormap.from_list(
     "div", ["#1757ac", "#6aabf1", "#efefef", "#f2827a", "#b8261c"])
-X_VARS = ["pendiente_media_pct", "lluvia_anual_mm"]
-RESPUESTAS = {"log_densidad": "A. Densidad de siniestros con víctimas",
-              "z_lluvia": "B. Sensibilidad a la lluvia"}
+RESPUESTAS = {
+    "log_densidad": ("A. Densidad de siniestros con víctimas", ["pendiente_media_pct", "lluvia_anual_mm"]),
+    "exceso_pp": ("B. Exceso de siniestros en días lluviosos", ["pendiente_media_pct", "pct_dias_lluviosos"]),
+}
 
 
 def estandarizar(a):
@@ -66,21 +68,24 @@ def estandarizar(a):
 
 if __name__ == "__main__":
     b = gpd.read_file(CARPETA / "barrios_analisis.gpkg")
-    coords = np.column_stack([b.centroid.x, b.centroid.y])
-    X = estandarizar(b[X_VARS].to_numpy())
     filas = []
 
     fig, ejes = plt.subplots(1, 2, figsize=(12, 6.8), facecolor="white")
     fig.subplots_adjust(left=0.01, right=0.99, top=0.8, bottom=0.08, wspace=0.03)
-    for (var, titulo), ax in zip(RESPUESTAS.items(), ejes):
-        y = estandarizar(b[[var]].to_numpy())
+    for (var, (titulo, x_vars)), ax in zip(RESPUESTAS.items(), ejes):
+        usar = (b["usar_exceso"] == 1) if var == "exceso_pp" else (b["n_victimas"] >= 0)
+        sub = b[usar]
+        coords = np.column_stack([sub.centroid.x, sub.centroid.y])
+        X = estandarizar(sub[x_vars].to_numpy())
+        y = estandarizar(sub[[var]].to_numpy())
         bw = Sel_BW(coords, y, X, kernel="bisquare", fixed=False).search(criterion="AICc")
         res = GWR(coords, y, X, bw, kernel="bisquare", fixed=False).fit()
         coef_pend = res.params[:, 1]
-        filtrado = res.filter_tvals()[:, 1]                 # 0 donde no es significativo
-        b[f"gwr_{var}_pendiente"] = coef_pend.round(4)
-        b[f"gwr_{var}_pendiente_sig"] = (filtrado != 0).astype(int)
-        b[f"gwr_{var}_R2_local"] = res.localR2.flatten().round(4)
+        t_pend = res.tvalues[:, 1]
+        filtrado = np.where(np.abs(t_pend) > 1.96, coef_pend, 0)   # 0 donde no es significativo
+        b.loc[sub.index, f"gwr_{var}_pendiente"] = coef_pend.round(4)
+        b.loc[sub.index, f"gwr_{var}_pendiente_sig"] = (filtrado != 0).astype(int)
+        b.loc[sub.index, f"gwr_{var}_R2_local"] = res.localR2.flatten().round(4)
 
         # comparación con el modelo global (OLS con las mismas variables estandarizadas)
         Xc = np.column_stack([np.ones(len(y)), X])
@@ -98,8 +103,10 @@ if __name__ == "__main__":
         })
 
         lim = max(abs(coef_pend).max(), 0.1)
-        b.plot(ax=ax, color="#f3f3f3", edgecolor="white", linewidth=0.3)
-        sig = b[filtrado != 0]
+        b.plot(ax=ax, color="white", edgecolor="#e0e0e0", linewidth=0.3)
+        sub.plot(ax=ax, color="#eeeeee", edgecolor="white", linewidth=0.3)
+        sig = sub[filtrado != 0].copy()
+        sig[f"gwr_{var}_pendiente"] = coef_pend[filtrado != 0]
         sig.plot(ax=ax, column=f"gwr_{var}_pendiente", cmap=DIVERGENTE,
                  norm=TwoSlopeNorm(0, -lim, lim), edgecolor="white", linewidth=0.3)
         b.dissolve().boundary.plot(ax=ax, color="#9e9e9e", linewidth=0.7)
@@ -116,9 +123,9 @@ if __name__ == "__main__":
 
     fig.suptitle("GWR: efecto local de la pendiente media del barrio",
                  x=0.02, ha="left", fontsize=13, color=TINTA, y=0.97)
-    fig.text(0.02, 0.9, "Azul: más pendiente -> menos (densidad o sensibilidad a la lluvia). "
-             "Gris: coeficiente no significativo (corrección por pruebas múltiples). "
-             "Controla la lluvia anual.", fontsize=9, color=TINTA_SUAVE)
+    fig.text(0.02, 0.9, "Azul: más pendiente -> menos densidad (A) o menos exceso con lluvia (B). "
+             "Gris: no significativo (|t| ≤ 1,96). Blanco en B: barrio con < 30 siniestros.",
+             fontsize=9, color=TINTA_SUAVE)
     fig.savefig(AQUI / "figuras" / "gwr_pendiente.png", dpi=160)
 
     b.to_file(CARPETA / "barrios_analisis.gpkg", driver="GPKG")

@@ -31,21 +31,21 @@ python codigo/02_patrones_puntos/02c_dbscan_puntos_criticos.py
 
 - Las superficies KDE de días secos y lluviosos son casi iguales (correlación r = 0,98). La máxima densidad está en Caribe y en la Terminal del Norte.
 - El mapa de diferencia muestra el sur y el centro-occidente en rojo. **Ojo:** parte de ese patrón se debe a que allí llueve más días.
-- **Comparación justa.** Una zona donde llueve más días tendrá, por azar, más siniestros en día lluvioso. Además, 2022 fue mucho más lluvioso que los otros años (60 % de días con lluvia, contra 40 % en 2023 y 44 % en 2024). Por eso el **% esperado** se calcula con el % de días lluviosos de cada comuna en cada año, ponderado por los siniestros de cada año.
-  - **Zona urbana: 49,8 % observado contra 47,9 % esperado, un exceso de +1,9 puntos.** Los días con lluvia tienen algo más de siniestros con víctimas de lo que les tocaría.
+- **Comparación.** Una zona donde llueve más días tendrá, por azar, más siniestros en día lluvioso. Por eso se compara el **% de siniestros en día lluvioso** con el **% de días que llovió** (IDW, 2022–2024). Si la lluvia no influyera, los dos serían parecidos.
+  - **Zona urbana: el 49,8 % de los siniestros ocurrió en día lluvioso, y llovió el 48,1 % de los días.** El exceso es de **+1,7 puntos**: los días con lluvia tienen algo más de siniestros de lo que les tocaría.
 - **Por comuna,** el exceso es mayor en comunas planas y de mucho tráfico, y nulo o negativo en las de ladera:
 
-| Comuna | Observado (%) | Esperado (%) | Exceso (pp) |
+| Comuna | % siniestros en día lluvioso | % días lluviosos | Exceso (pp) |
 |---|---|---|---|
-| La América | 51,6 | 46,7 | +4,9 |
-| Castilla | 49,1 | 45,0 | +4,2 |
-| Guayabal | 52,4 | 48,9 | +3,5 |
-| Laureles | 51,3 | 47,8 | +3,5 |
-| El Poblado | 54,0 | 50,7 | +3,4 |
+| La América | 51,6 | 46,6 | +5,0 |
+| Castilla | 49,1 | 44,5 | +4,6 |
+| El Poblado | 54,0 | 50,2 | +3,9 |
+| Laureles | 51,3 | 47,4 | +3,8 |
+| Guayabal | 52,4 | 48,7 | +3,7 |
 | … | | | |
-| Popular | 46,6 | 47,8 | −1,2 |
-| Villa Hermosa | 47,5 | 49,0 | −1,6 |
-| Santa Cruz | 43,9 | 45,9 | −2,0 |
+| Popular | 46,6 | 47,0 | −0,4 |
+| Villa Hermosa | 47,5 | 48,2 | −0,7 |
+| Santa Cruz | 43,9 | 45,3 | −1,5 |
 
   La tabla completa está en `comunas_exceso_lluvia.csv`. En las comunas de ladera la lluvia no aumenta el número de siniestros. Este patrón se prueba por barrio en el paso 4.
 

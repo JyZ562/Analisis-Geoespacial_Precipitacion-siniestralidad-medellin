@@ -1,0 +1,4 @@
+modelo,AIC,parametro_espacial
+OLS,568.195,
+SAR,493.087,0.597
+SEM,482.714,0.633

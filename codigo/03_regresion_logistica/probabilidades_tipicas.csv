@@ -1,0 +1,13 @@
+pregunta,terreno,dia_lluvioso,prob_pct
+A,Plano,0,40.498
+A,Plano,1,36.216
+A,Ondulado,0,43.009
+A,Ondulado,1,39.286
+A,Montañoso,0,39.629
+A,Montañoso,1,38.995
+B,Plano,0,0.567
+B,Plano,1,0.59
+B,Ondulado,0,0.694
+B,Ondulado,1,0.66
+B,Montañoso,0,0.246
+B,Montañoso,1,0.53

@@ -5,8 +5,9 @@ Tema del curso: Asociación espacial -> I de Moran (global) y LISA (local).
 
 Se analizan dos variables por barrio (paso 4a):
     log_densidad   log(1 + siniestros con víctimas por km² por año)
-    z_lluvia       índice de sensibilidad a la lluvia (exceso de siniestros
-                   en días lluviosos, en puntaje z)
+    exceso_pp      exceso con lluvia: % de siniestros en día lluvioso menos
+                   % de días lluviosos (solo barrios con >= 30 siniestros; los
+                   demás quedan en gris "sin datos" y W se arma solo con ellos)
 
 I de Moran global:
     I > 0  barrios parecidos están juntos (agrupamiento)
@@ -55,30 +56,35 @@ from pesos import matriz_w  # noqa: E402
 TINTA, TINTA_SUAVE = "#1f1f1f", "#5c5c5c"
 VARIABLES = {
     "log_densidad": "Densidad de siniestros con víctimas\n(log, por km² y año)",
-    "z_lluvia": "Sensibilidad a la lluvia\n(z del exceso en días lluviosos)",
+    "exceso_pp": "Exceso de siniestros en días lluviosos\n(puntos porcentuales; barrios con ≥ 30 siniestros)",
 }
 CLASES = {1: "Alto-Alto", 2: "Bajo-Alto", 3: "Bajo-Bajo", 4: "Alto-Bajo"}   # cuadrantes de esda
 COLORES = {"Alto-Alto": "#b8261c", "Bajo-Bajo": "#1757ac", "Alto-Bajo": "#f2827a",
-           "Bajo-Alto": "#84b9f3", "No significativo": "#eeeeee"}
+           "Bajo-Alto": "#84b9f3", "No significativo": "#eeeeee", "Sin datos": "#ffffff"}
 np.random.seed(2026)
 
 if __name__ == "__main__":
     b = gpd.read_file(CARPETA / "barrios_analisis.gpkg")
-    w = matriz_w(b)
-    print(f"Barrios: {w.n}; vecinos promedio: {w.mean_neighbors:.1f}; islas conectadas por k=1")
+    print(f"Barrios: {len(b)}; con >= 30 siniestros: {b['usar_exceso'].sum()}")
 
     filas = []
     fig_d, ejes_d = plt.subplots(1, 2, figsize=(12, 5.2), facecolor="white")
     fig_d.subplots_adjust(left=0.07, right=0.98, top=0.8, bottom=0.19, wspace=0.25)
     for (var, titulo), ax in zip(VARIABLES.items(), ejes_d):
-        y = b[var].to_numpy()
+        usar = (b["usar_exceso"] == 1) if var == "exceso_pp" else (b["n_victimas"] >= 0)
+        sub = b[usar].reset_index()
+        w = matriz_w(sub)                                    # W de los barrios que se usan
+        y = sub[var].to_numpy()
         mg = Moran(y, w, permutations=999)
         ml = Moran_Local(y, w, permutations=999, seed=2026)
-        clase = np.where(ml.p_sim < 0.05, pd.Series(ml.q).map(CLASES), "No significativo")
-        b[f"lisa_{var}"] = clase
+        clase_sub = np.where(ml.p_sim < 0.05, pd.Series(ml.q).map(CLASES), "No significativo")
+        b[f"lisa_{var}"] = "Sin datos"
+        b.loc[sub["index"], f"lisa_{var}"] = clase_sub
+        clase = clase_sub
+        print(f"{var}: {w.n} barrios, vecinos promedio {w.mean_neighbors:.1f}")
         filas.append({"variable": var, "I_Moran": round(mg.I, 4), "E_I": round(mg.EI, 4),
                       "z": round(mg.z_sim, 2), "p_perm": mg.p_sim,
-                      **{c: int((clase == c).sum()) for c in COLORES}})
+                      **{c: int((b[f"lisa_{var}"] == c).sum()) for c in COLORES}})
 
         # diagrama de dispersión de Moran: valor estandarizado vs rezago espacial
         z = (y - y.mean()) / y.std()
@@ -91,14 +97,14 @@ if __name__ == "__main__":
         ax.axhline(0, color="#bdbdbd", lw=0.8); ax.axvline(0, color="#bdbdbd", lw=0.8)
         ax.set_xlabel("Valor del barrio (estandarizado)", color=TINTA_SUAVE)
         ax.set_ylabel("Promedio de los vecinos (rezago W·z)", color=TINTA_SUAVE)
-        ax.set_title(f"{titulo.replace(chr(10), ' ')}\nI de Moran = {mg.I:.3f} (p = {mg.p_sim:.3f})"
+        ax.set_title(f"{titulo.split(chr(10))[0]}\nI de Moran = {mg.I:.3f} (p = {mg.p_sim:.3f})"
                      .replace(".", ","), loc="left", fontsize=10, color=TINTA)
         for lado in ["top", "right"]:
             ax.spines[lado].set_visible(False)
         ax.tick_params(colors=TINTA_SUAVE, length=0)
     fig_d.suptitle("Diagramas de dispersión de Moran (pendiente de la recta = I de Moran)",
                    x=0.02, ha="left", fontsize=13, color=TINTA, y=0.97)
-    fig_d.legend(handles=[Patch(color=COLORES[k], label=k) for k in COLORES], ncol=5,
+    fig_d.legend(handles=[Patch(color=COLORES[k], label=k) for k in COLORES if k != "Sin datos"], ncol=5,
                  loc="lower center", frameon=False, fontsize=9, bbox_to_anchor=(0.5, 0.0))
     fig_d.savefig(AQUI / "figuras" / "moran_dispersion.png", dpi=160)
 
@@ -110,7 +116,7 @@ if __name__ == "__main__":
         b.dissolve().boundary.plot(ax=ax, color="#9e9e9e", linewidth=0.7)
         ax.set_title(titulo, loc="left", fontsize=10.5, color=TINTA)
         ax.set_axis_off()
-    fig.legend(handles=[Patch(color=COLORES[k], label=k) for k in COLORES], ncol=5,
+    fig.legend(handles=[Patch(facecolor=COLORES[k], edgecolor="#bdbdbd", label=k) for k in COLORES], ncol=6,
                loc="lower center", frameon=False, fontsize=9.5, bbox_to_anchor=(0.5, 0.01))
     fig.suptitle("Clusters LISA por barrio (p < 0,05, 999 permutaciones)",
                  x=0.02, ha="left", fontsize=13, color=TINTA, y=0.97)

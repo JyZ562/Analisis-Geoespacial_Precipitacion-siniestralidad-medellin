@@ -1,0 +1,12 @@
+modelo,variable,coef,ee,p_valor
+OLS,Constante,7.6159,0.6442,0.0
+OLS,Pendiente media (+10 %),-0.3285,0.0318,0.0
+OLS,Lluvia anual (+100 mm),-0.0979,0.0346,0.0051
+SAR,Constante,3.1702,0.6748,0.0
+SAR,Pendiente media (+10 %),-0.1964,0.0324,0.0
+SAR,Lluvia anual (+100 mm),-0.0392,0.0289,0.1752
+SAR,rho (W·y),0.5974,0.0581,0.0
+SEM,Constante,6.9348,0.9158,0.0
+SEM,Pendiente media (+10 %),-0.3588,0.0447,0.0
+SEM,Lluvia anual (+100 mm),-0.0607,0.0486,0.2121
+SEM,lambda (W·u),0.6333,0.0586,0.0
