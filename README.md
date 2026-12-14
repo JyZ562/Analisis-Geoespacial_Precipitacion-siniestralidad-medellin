@@ -1,6 +1,6 @@
 # Influencia de la precipitación y la pendiente en la siniestralidad vial del Distrito de Medellín (2022–2024)
 
-**Autor:** Jorge Andres Vivas Moreno — Ingeniero Civil e Ingeniero Sanitario · Especialización en Recursos Hídricos  
+**Autor:** Jorge Andres Vivas Moreno — Ingeniero Civil e Ingeniero Sanitario · Especialización en Aprovechamiento de Recursos Hidráulicos  
 **Curso:** Análisis Geoespacial · Prof. Edier Vicente Aristizábal Giraldo · Semestre 2026-02  
 Departamento de Geociencias y Medio Ambiente · Facultad de Minas · Universidad Nacional de Colombia, Sede Medellín
 
