@@ -22,6 +22,7 @@ Cada siniestro toma el valor de pendiente de la celda donde ocurrió, junto con 
 ## Contenido
 
 - [`articulo_final/`](articulo_final/) — artículo final en Word (introducción, datos y metodología, resultados, discusión, conclusiones y referencias en APA).
+- [`resultados/`](resultados/) — todas las figuras del trabajo en un solo lugar, numeradas en orden.
 - [`codigo/`](codigo/) — scripts del análisis, uno por carpeta y en orden:
   - [`01_depuracion/`](codigo/01_depuracion/) — depuración de las bases de siniestros: registros sin coordenadas, con fecha no válida o duplicados, y marca de la base de análisis (siniestros con víctimas).
   - [`02_lluvia_y_pendiente/`](codigo/02_lluvia_y_pendiente/) — lluvia diaria SIATA, siniestros como puntos, lluvia del día interpolada con IDW, barrio catastral y pendiente del terreno (DTM de 1 m) en cada siniestro.
