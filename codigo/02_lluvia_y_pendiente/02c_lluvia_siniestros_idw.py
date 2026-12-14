@@ -1,5 +1,5 @@
 """
-Paso 1c - Asignar a cada siniestro la lluvia de su día con IDW.
+Paso 2c - Asignar a cada siniestro la lluvia de su día con IDW.
 
 Idea:
     La lluvia solo se mide en las estaciones. Para saber cuánto llovió en el
@@ -20,9 +20,9 @@ Decisiones:
       "Dias lluvia" de los archivos del SIATA.
 
 Entradas (datos/procesados/):
-    siniestros.gpkg                 (paso 1b)
-    estaciones_siata.gpkg           (paso 1a)
-    lluvia_diaria_estaciones.csv    (paso 1a)
+    siniestros.gpkg                 (paso 2b)
+    estaciones_siata.gpkg           (paso 2a)
+    lluvia_diaria_estaciones.csv    (paso 2a)
 
 Salida:
     datos/procesados/siniestros_lluvia.gpkg
@@ -32,7 +32,7 @@ Salida:
           dist_estacion_m   distancia a la estación más cercana usada
 
 Uso:
-    python codigo/01_preparacion/01c_lluvia_siniestros_idw.py
+    python codigo/02_lluvia_y_pendiente/02c_lluvia_siniestros_idw.py
 """
 
 from pathlib import Path

@@ -1,5 +1,5 @@
 """
-Paso 1b - Convertir los siniestros depurados en una capa de puntos.
+Paso 2b - Convertir los siniestros depurados en una capa de puntos.
 
 Qué hace:
     1. Lee la base de siniestralidad depurada (79.395 registros, 2022-2024; ya sin duplicados).
@@ -19,7 +19,7 @@ BASE DE ANÁLISIS - siniestros con víctimas (heridos o muertos):
     en 2023 hay 85 y en 2024 ninguno, porque desde 2023 la base solo trae
     siniestros con víctimas. Para que los tres años sean comparables, todos
     los análisis usan los siniestros con víctimas (con_victimas = 1).
-    Los "solo daños" se conservan en la capa SOLO para el modelo A del paso 3
+    Los "solo daños" se conservan en la capa SOLO para el modelo A del paso 4
     (¿el choque tiene víctimas o solo daños?), que usa únicamente 2022.
 
 Entrada:
@@ -29,7 +29,7 @@ Salida:
     datos/procesados/siniestros.gpkg
 
 Uso:
-    python codigo/01_preparacion/01b_siniestros_geo.py
+    python codigo/02_lluvia_y_pendiente/02b_siniestros_geo.py
 """
 
 from pathlib import Path

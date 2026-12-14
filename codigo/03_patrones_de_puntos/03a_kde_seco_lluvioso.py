@@ -1,5 +1,5 @@
 """
-Paso 2a - Densidad kernel (KDE) de siniestros: días secos vs días lluviosos.
+Paso 3a - Densidad kernel (KDE) de siniestros: días secos vs días lluviosos.
 
 Tema del curso: Patrones de puntos -> Kernel Density Estimation (KDE).
 
@@ -9,7 +9,7 @@ Idea:
     (ancho de banda). Donde hay muchos siniestros juntos la superficie es alta.
 
     Se hacen dos superficies, una con los siniestros de días secos y otra con
-    los de días lluviosos (> 1 mm, paso 1c). Para poder compararlas aunque
+    los de días lluviosos (> 1 mm, paso 2c). Para poder compararlas aunque
     tengan distinto número de puntos, cada una se expresa como PROPORCIÓN:
     qué porcentaje de los siniestros de ese grupo cae en cada km².
     La resta (lluvioso - seco) muestra dónde se concentra relativamente más
@@ -28,12 +28,12 @@ Entradas (datos/procesados/):
     siniestros_preparados.gpkg, barrios.gpkg
 
 Salidas:
-    codigo/02_patrones_puntos/figuras/kde_seco_lluvioso.png
-    codigo/02_patrones_puntos/comunas_exceso_lluvia.csv
-    datos/procesados/area_urbana.gpkg   (se reutiliza en 02b y 02c)
+    codigo/03_patrones_de_puntos/figuras/kde_seco_lluvioso.png
+    codigo/03_patrones_de_puntos/comunas_exceso_lluvia.csv
+    datos/procesados/area_urbana.gpkg   (se reutiliza en 03b y 03c)
 
 Uso:
-    python codigo/02_patrones_puntos/02a_kde_seco_lluvioso.py
+    python codigo/03_patrones_de_puntos/03a_kde_seco_lluvioso.py
 """
 
 from pathlib import Path
@@ -155,8 +155,8 @@ if __name__ == "__main__":
     import sys
     from importlib import import_module
     import pandas as pd
-    sys.path.insert(0, str(RAIZ / "codigo" / "01_preparacion"))
-    idw = import_module("01c_lluvia_siniestros_idw").idw
+    sys.path.insert(0, str(RAIZ / "codigo" / "02_lluvia_y_pendiente"))
+    idw = import_module("02c_lluvia_siniestros_idw").idw
 
     estaciones = gpd.read_file(CARPETA / "estaciones_siata.gpkg").set_index("codigo")
     lluvia = pd.read_csv(CARPETA / "lluvia_diaria_estaciones.csv", parse_dates=["fecha"])

@@ -1,9 +1,9 @@
 # Bases depuradas
 
-Las genera `depuracion_coordenadas.py` a partir de las bases originales de la Secretaría de Movilidad, que están en `datos/siniestros/`.
+Las genera el paso 1, [`codigo/01_depuracion/01a_depuracion_coordenadas.py`](../../../codigo/01_depuracion/01a_depuracion_coordenadas.py), a partir de las bases originales de la Secretaría de Movilidad, que están en `datos/siniestros/`.
 
 ```bash
-python datos/siniestros/depurados/depuracion_coordenadas.py
+python codigo/01_depuracion/01a_depuracion_coordenadas.py
 ```
 
 ## Qué se depuró
@@ -31,7 +31,7 @@ La base de siniestralidad depurada tiene una columna nueva, **`BASE_ANALISIS`**:
 | Valor | Registros | Uso |
 |---|---|---|
 | `CON VICTIMAS` (heridos o muertos) | 66.252 | **Base de todos los análisis** (pasos 1 a 4) |
-| `SOLO DAÑOS` | 13.143 | Solo para el modelo A del paso 3 (año 2022) |
+| `SOLO DAÑOS` | 13.143 | Solo para el modelo A del paso 4 (año 2022) |
 
 **Por qué:** los siniestros de "solo daños" solo están completos en 2022 (13.058). En 2023 hay 85 y en 2024 ninguno, porque desde 2023 la base solo trae siniestros con víctimas. Si se mezclaran, los tres años no serían comparables.
 
@@ -47,4 +47,4 @@ La base de siniestralidad depurada tiene una columna nueva, **`BASE_ANALISIS`**:
 - `BD_2022-2024_siniestralidad_depurados.csv` / `.xlsx`: con la columna `BASE_ANALISIS`.
 - `BD_2022-2024_mortalidad_depurados.csv` / `.xlsx`.
 - `registros_eliminados.csv`: los 6.439 registros quitados y su motivo.
-- `depuracion_coordenadas.py`: el script que hace todo lo anterior.
+- El script que hace todo lo anterior está en [`codigo/01_depuracion/`](../../../codigo/01_depuracion/).

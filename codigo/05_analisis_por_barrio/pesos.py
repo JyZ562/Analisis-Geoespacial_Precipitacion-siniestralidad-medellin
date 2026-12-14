@@ -1,5 +1,5 @@
 """
-Matriz de pesos espaciales W de los barrios (se usa en 04b, 04c y 04d).
+Matriz de pesos espaciales W de los barrios (se usa en 05b, 05c y 05d).
 
 Tema del curso: Asociación espacial -> matriz de pesos W, contigüidad.
 

@@ -1,5 +1,5 @@
 """
-Depuración de las bases de siniestralidad vial y mortalidad de Medellín (2022–2024).
+Paso 1a - Depuración de las bases de siniestralidad vial y mortalidad de Medellín (2022–2024).
 
 Filtros que aplica, en este orden:
     1. Coordenadas: quita los registros sin Latitud o Longitud.
@@ -14,7 +14,7 @@ Filtros que aplica, en este orden:
 Marca que agrega (solo siniestralidad):
     BASE_ANALISIS
         "CON VICTIMAS"  heridos o muertos -> base de todos los análisis
-        "SOLO DAÑOS"    solo se usa en el modelo A del paso 3 (año 2022)
+        "SOLO DAÑOS"    solo se usa en el modelo A del paso 4 (año 2022)
     Motivo: los siniestros de "SOLO DAÑOS" solo están completos en 2022.
     En 2023 hay 85 y en 2024 ninguno, porque desde 2023 la base de la
     Secretaría solo trae siniestros con víctimas. Si se mezclaran, los años
@@ -40,15 +40,16 @@ Salidas (carpeta datos/siniestros/depurados/):
 
 Uso:
     pip install pandas openpyxl
-    python depuracion_coordenadas.py
+    python codigo/01_depuracion/01a_depuracion_coordenadas.py
 """
 
 from pathlib import Path
 
 import pandas as pd
 
-CARPETA_SALIDA = Path(__file__).resolve().parent      # datos/siniestros/depurados
-CARPETA_ENTRADA = CARPETA_SALIDA.parent               # datos/siniestros
+RAIZ = Path(__file__).resolve().parents[2]            # raíz del repositorio
+CARPETA_ENTRADA = RAIZ / "datos" / "siniestros"       # datos/siniestros
+CARPETA_SALIDA = CARPETA_ENTRADA / "depurados"        # datos/siniestros/depurados
 
 FECHA_INICIO = pd.Timestamp("2022-01-01")
 FECHA_FIN = pd.Timestamp("2024-12-31")

@@ -1,5 +1,5 @@
 """
-Paso 2c - Puntos críticos de siniestralidad con DBSCAN.
+Paso 3c - Puntos críticos de siniestralidad con DBSCAN.
 
 Tema del curso: Patrones de puntos -> clustering (DBSCAN).
 
@@ -28,12 +28,12 @@ Entradas (datos/procesados/):
 
 Salidas:
     datos/procesados/puntos_criticos.gpkg      un punto por cluster (centroide) con sus estadísticas
-    codigo/02_patrones_puntos/puntos_criticos.csv
-    codigo/02_patrones_puntos/figuras/dbscan_puntos_criticos.png
+    codigo/03_patrones_de_puntos/puntos_criticos.csv
+    codigo/03_patrones_de_puntos/figuras/dbscan_puntos_criticos.png
 
 Uso:
     pip install scikit-learn
-    python codigo/02_patrones_puntos/02c_dbscan_puntos_criticos.py
+    python codigo/03_patrones_de_puntos/03c_dbscan_puntos_criticos.py
 """
 
 from pathlib import Path

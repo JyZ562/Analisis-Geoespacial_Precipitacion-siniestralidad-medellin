@@ -1,13 +1,13 @@
 """
-Paso 1e - Mapa de la interpolación IDW de la lluvia.
+Paso 2e - Mapa de la interpolación IDW de la lluvia.
 
 Qué hace:
     Dibuja dos mapas de la superficie de lluvia interpolada con IDW, con la
-    misma función idw() del paso 1c:
+    misma función idw() del paso 2c:
         A. Lluvia media diaria 2022-2024: IDW de la lluvia promedio de cada estación.
         B. El día más lluvioso del periodo, con los siniestros de ese día encima.
 
-    La superficie se recorta con el límite oficial de Medellín (paso 1d) y
+    La superficie se recorta con el límite oficial de Medellín (paso 2d) y
     encima se dibujan los barrios y veredas.
 
 Entradas (datos/procesados/):
@@ -15,11 +15,11 @@ Entradas (datos/procesados/):
     siniestros_preparados.gpkg, barrios.gpkg, limite_medellin.gpkg
 
 Salida:
-    codigo/01_preparacion/figuras/mapa_idw.png
+    codigo/02_lluvia_y_pendiente/figuras/mapa_idw.png
 
 Uso:
     pip install matplotlib
-    python codigo/01_preparacion/01e_mapa_idw.py
+    python codigo/02_lluvia_y_pendiente/02e_mapa_idw.py
 """
 
 import sys
@@ -35,7 +35,7 @@ from shapely import contains_xy
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 from importlib import import_module
-idw = import_module("01c_lluvia_siniestros_idw").idw     # misma función del paso 1c
+idw = import_module("02c_lluvia_siniestros_idw").idw     # misma función del paso 2c
 
 RAIZ = AQUI.parents[1]
 CARPETA = RAIZ / "datos" / "procesados"

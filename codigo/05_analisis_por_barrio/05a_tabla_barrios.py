@@ -1,18 +1,18 @@
 """
-Paso 4a - Tabla por barrio: siniestros, pendiente, lluvia y "exceso con lluvia".
+Paso 5a - Tabla por barrio: siniestros, pendiente, lluvia y "exceso con lluvia".
 
 Se trabaja con los 267 barrios URBANOS y con los siniestros CON VÍCTIMAS
 (heridos o muertos), porque son los únicos registrados igual en 2022, 2023 y
-2024 (los de "solo daños" solo existen en 2022, ver paso 3).
+2024 (los de "solo daños" solo existen en 2022, ver paso 4).
 
 Variables que se calculan por barrio:
     n_victimas            siniestros con víctimas 2022-2024
     n_muertos             siniestros con muertos
     area_km2              área del barrio
     densidad              siniestros con víctimas por km² por año
-    pendiente_media_pct   pendiente media del terreno (paso 1f)
-    elevacion_media_m     elevación media (paso 1f)
-    lluvia_anual_mm       lluvia media anual en el centroide (IDW del paso 1c)
+    pendiente_media_pct   pendiente media del terreno (paso 2f)
+    elevacion_media_m     elevación media (paso 2f)
+    lluvia_anual_mm       lluvia media anual en el centroide (IDW del paso 2c)
 
     pct_siniestros_lluvioso  % de los siniestros del barrio que ocurrió en día lluvioso
     pct_dias_lluviosos       % de los días 2022-2024 que llovió (> 1 mm) en el barrio
@@ -23,7 +23,7 @@ Variables que se calculan por barrio:
         en días lluviosos de lo que le tocaría por cuántos días llueve.
     En los barrios con pocos siniestros este porcentaje varía mucho por azar
     (p. ej. con 5 siniestros, uno más en día lluvioso son 20 puntos). Por eso
-    los análisis del exceso (04b, 04c, 04d) usan los barrios con al menos 30
+    los análisis del exceso (05b, 05c, 05d) usan los barrios con al menos 30
     siniestros (columna usar_exceso).
 
 Entradas (datos/procesados/):
@@ -32,10 +32,10 @@ Entradas (datos/procesados/):
 
 Salida:
     datos/procesados/barrios_analisis.gpkg
-    codigo/04_analisis_barrios/barrios_analisis.csv   (misma tabla, sin geometría)
+    codigo/05_analisis_por_barrio/barrios_analisis.csv   (misma tabla, sin geometría)
 
 Uso:
-    python codigo/04_analisis_barrios/04a_tabla_barrios.py
+    python codigo/05_analisis_por_barrio/05a_tabla_barrios.py
 """
 
 import sys
@@ -49,8 +49,8 @@ import pandas as pd
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 CARPETA = RAIZ / "datos" / "procesados"
-sys.path.insert(0, str(RAIZ / "codigo" / "01_preparacion"))
-idw = import_module("01c_lluvia_siniestros_idw").idw
+sys.path.insert(0, str(RAIZ / "codigo" / "02_lluvia_y_pendiente"))
+idw = import_module("02c_lluvia_siniestros_idw").idw
 
 if __name__ == "__main__":
     s = gpd.read_file(CARPETA / "siniestros_preparados.gpkg")

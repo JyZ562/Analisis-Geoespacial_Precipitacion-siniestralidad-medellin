@@ -1,5 +1,5 @@
 """
-Paso 1g - Clasificar la pendiente en tipo de terreno (INVÍAS).
+Paso 2g - Clasificar la pendiente en tipo de terreno (INVÍAS).
 
 Criterio: Manual de Diseño Geométrico de Carreteras (INVÍAS), clasificación de
 las carreteras según el tipo de terreno, por la "pendiente máxima media de las
@@ -10,7 +10,7 @@ líneas de máxima pendiente del terreno":
     Montañoso (M)   25 - 75 %
     Escarpado (E)    > 75 %
 
-La pendiente que se clasifica es la del terreno calculada en el paso 1f
+La pendiente que se clasifica es la del terreno calculada en el paso 2f
 (DTM, celdas de 5 m), que corresponde a la inclinación natural del terreno y
 no a la pendiente longitudinal de la vía. Los límites se toman así:
 0-5 incluye el 5, 5-25 incluye el 25 y 25-75 incluye el 75.
@@ -20,14 +20,14 @@ Qué hace:
     2. Clasifica la pendiente media de cada barrio/vereda -> terreno_barrio
     3. Imprime, para la base de análisis (siniestros con víctimas), cuántos
        hay en cada tipo de terreno y qué % tuvo muertos en días secos y
-       lluviosos (descriptivo; el análisis con controles está en el paso 3).
+       lluviosos (descriptivo; el análisis con controles está en el paso 4).
 
 Entradas y salidas (datos/procesados/):
     siniestros_preparados.gpkg   se le agrega la columna terreno
     barrios.gpkg                 se le agrega la columna terreno_barrio
 
 Uso:
-    python codigo/01_preparacion/01g_tipo_terreno.py
+    python codigo/02_lluvia_y_pendiente/02g_tipo_terreno.py
 """
 
 from pathlib import Path

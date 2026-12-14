@@ -1,5 +1,5 @@
 """
-Paso 3a - Regresión logística: ¿la lluvia y el terreno cambian la gravedad?
+Paso 4a - Regresión logística: ¿la lluvia y el terreno cambian la gravedad?
 
 Tema del curso: Modelos lineales generalizados -> regresión logística.
 
@@ -22,8 +22,8 @@ Modelo logístico:
     exp(b) = odds ratio (OR). OR > 1 aumenta la probabilidad, OR < 1 la disminuye.
 
 Variables:
-    dia_lluvioso    1 si llovió > 1 mm ese día en el punto (paso 1c)
-    terreno         tipo de terreno INVÍAS (paso 1g); Escarpado se une a
+    dia_lluvioso    1 si llovió > 1 mm ese día en el punto (paso 2c)
+    terreno         tipo de terreno INVÍAS (paso 2g); Escarpado se une a
                     Montañoso (solo 66 siniestros). Referencia: Plano.
     noche           1 entre las 19:00 y las 05:59
     fin_de_semana   1 sábado o domingo
@@ -46,7 +46,7 @@ Probabilidad para un siniestro típico (con la fórmula logística):
 Entradas:
     datos/procesados/siniestros_preparados.gpkg
 
-Salidas (codigo/03_regresion_logistica/):
+Salidas (codigo/04_regresion_logistica/):
     odds_ratios.csv               OR, IC 95 % y p-valor de todos los modelos
     or_lluvia.csv                 OR de la lluvia en cada modelo
     resumen_modelos.csv           n, eventos, AIC, pseudo R²
@@ -56,7 +56,7 @@ Salidas (codigo/03_regresion_logistica/):
 
 Uso:
     pip install statsmodels
-    python codigo/03_regresion_logistica/03a_logistica_gravedad.py
+    python codigo/04_regresion_logistica/04a_logistica_gravedad.py
 """
 
 from pathlib import Path

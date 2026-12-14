@@ -1,24 +1,24 @@
-# Paso 2 - Patrones de puntos
+# Paso 3 - Patrones de puntos
 
 Temas del curso: patrones de puntos, CSR, KDE, vecino más cercano, función K de Ripley y clustering (DBSCAN).
 
 **Datos:** los **64.244 siniestros urbanos con víctimas** (base de análisis, ver `datos/siniestros/depurados/`), en los 267 barrios urbanos (104,9 km²). Los corregimientos son muy grandes y casi vacíos de siniestros, y distorsionarían la comparación con CSR.
 
 ```bash
-python codigo/02_patrones_puntos/02a_kde_seco_lluvioso.py
-python codigo/02_patrones_puntos/02b_ripley_csr.py
-python codigo/02_patrones_puntos/02c_dbscan_puntos_criticos.py
+python codigo/03_patrones_de_puntos/03a_kde_seco_lluvioso.py
+python codigo/03_patrones_de_puntos/03b_ripley_csr.py
+python codigo/03_patrones_de_puntos/03c_dbscan_puntos_criticos.py
 ```
 
 | Script | Qué hace | Salidas |
 |---|---|---|
-| `02a_kde_seco_lluvioso.py` | KDE gaussiano (h = 250 m) de los siniestros en días secos y lluviosos, y su diferencia. Por comuna, compara el % observado de siniestros en día lluvioso con el % esperado según cuántos días llovió | `figuras/kde_seco_lluvioso.png`, `comunas_exceso_lluvia.csv`, `datos/procesados/area_urbana.gpkg` |
-| `02b_ripley_csr.py` | Índice de vecino más cercano (Clark-Evans) y función L de Ripley contra 99 simulaciones CSR | `figuras/ripley_L.png`, `ripley_L.csv` |
-| `02c_dbscan_puntos_criticos.py` | Puntos críticos con DBSCAN (eps = 50 m, mínimo 100 siniestros con víctimas) | `figuras/dbscan_puntos_criticos.png`, `puntos_criticos.csv`, `datos/procesados/puntos_criticos.gpkg` |
+| `03a_kde_seco_lluvioso.py` | KDE gaussiano (h = 250 m) de los siniestros en días secos y lluviosos, y su diferencia. Por comuna, compara el % observado de siniestros en día lluvioso con el % esperado según cuántos días llovió | `figuras/kde_seco_lluvioso.png`, `comunas_exceso_lluvia.csv`, `datos/procesados/area_urbana.gpkg` |
+| `03b_ripley_csr.py` | Índice de vecino más cercano (Clark-Evans) y función L de Ripley contra 99 simulaciones CSR | `figuras/ripley_L.png`, `ripley_L.csv` |
+| `03c_dbscan_puntos_criticos.py` | Puntos críticos con DBSCAN (eps = 50 m, mínimo 100 siniestros con víctimas) | `figuras/dbscan_puntos_criticos.png`, `puntos_criticos.csv`, `datos/procesados/puntos_criticos.gpkg` |
 
 ## Resultados
 
-### 1. Los siniestros no son aleatorios: están muy agrupados (02b)
+### 1. Los siniestros no son aleatorios: están muy agrupados (03b)
 
 - **Vecino más cercano:** la distancia media al siniestro más cercano es de 3,2 m, contra 20,2 m si fueran aleatorios. El índice da **R = 0,16**, muy por debajo de 1, lo que indica un patrón fuertemente agrupado.
 - **Coordenadas repetidas:** el 80,7 % de los siniestros comparte coordenada con otro. Se concentran en las mismas intersecciones y direcciones.
@@ -27,7 +27,7 @@ python codigo/02_patrones_puntos/02c_dbscan_puntos_criticos.py
 
 ![Función L](figuras/ripley_L.png)
 
-### 2. Dónde pesa más la lluvia (02a)
+### 2. Dónde pesa más la lluvia (03a)
 
 - Las superficies KDE de días secos y lluviosos son casi iguales (correlación r = 0,98). La máxima densidad está en Caribe y en la Terminal del Norte.
 - El mapa de diferencia muestra el sur y el centro-occidente en rojo. **Ojo:** parte de ese patrón se debe a que allí llueve más días.
@@ -47,11 +47,11 @@ python codigo/02_patrones_puntos/02c_dbscan_puntos_criticos.py
 | Villa Hermosa | 47,5 | 48,2 | −0,7 |
 | Santa Cruz | 43,9 | 45,3 | −1,5 |
 
-  La tabla completa está en `comunas_exceso_lluvia.csv`. En las comunas de ladera la lluvia no aumenta el número de siniestros. Este patrón se prueba por barrio en el paso 4.
+  La tabla completa está en `comunas_exceso_lluvia.csv`. En las comunas de ladera la lluvia no aumenta el número de siniestros. Este patrón se prueba por barrio en el paso 5.
 
 ![KDE](figuras/kde_seco_lluvioso.png)
 
-### 3. Puntos críticos (02c)
+### 3. Puntos críticos (03c)
 
 - **54 puntos críticos** concentran **8.325 siniestros con víctimas, el 13,0 %** de los urbanos.
 - En el mapa se ven alineados sobre el corredor norte-sur del río. **33 están en terreno plano**, 17 en ondulado y 4 en montañoso.

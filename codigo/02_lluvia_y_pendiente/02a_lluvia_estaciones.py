@@ -1,5 +1,5 @@
 """
-Paso 1a - Consolidar la lluvia diaria de las estaciones SIATA (2022-2024).
+Paso 2a - Consolidar la lluvia diaria de las estaciones SIATA (2022-2024).
 
 Qué hace:
     1. Lee el inventario de estaciones (tabla del Word EstacionesSIATA.docx)
@@ -25,7 +25,7 @@ Salidas (datos/procesados/):
 
 Uso (desde la carpeta raíz del repositorio o desde cualquier otra):
     pip install pandas geopandas python-docx
-    python codigo/01_preparacion/01a_lluvia_estaciones.py
+    python codigo/02_lluvia_y_pendiente/02a_lluvia_estaciones.py
 """
 
 import re

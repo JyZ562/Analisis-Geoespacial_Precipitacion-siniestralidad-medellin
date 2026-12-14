@@ -1,5 +1,5 @@
 """
-Paso 4d - Regresión geográficamente ponderada (GWR).
+Paso 5d - Regresión geográficamente ponderada (GWR).
 
 Tema del curso: modelos para heterogeneidad espacial -> GWR.
 
@@ -19,7 +19,7 @@ Idea:
     Un coeficiente local solo se pinta si es significativo: |t| > 1,96
     (el mismo criterio del 95 % de cualquier regresión).
 
-Se ajusta para las dos respuestas del paso 4c:
+Se ajusta para las dos respuestas del paso 5c:
     log_densidad  densidad de siniestros con víctimas (267 barrios)
                   explicada por pendiente y lluvia anual
     exceso_pp     exceso de siniestros en días lluviosos (251 barrios con
@@ -27,13 +27,13 @@ Se ajusta para las dos respuestas del paso 4c:
 
 Entradas: datos/procesados/barrios_analisis.gpkg
 Salidas:
-    codigo/04_analisis_barrios/gwr_resumen.csv
-    codigo/04_analisis_barrios/figuras/gwr_pendiente.png
+    codigo/05_analisis_por_barrio/gwr_resumen.csv
+    codigo/05_analisis_por_barrio/figuras/gwr_pendiente.png
     datos/procesados/barrios_analisis.gpkg  (se agregan los coeficientes locales gwr_*)
 
 Uso:
     pip install mgwr
-    python codigo/04_analisis_barrios/04d_gwr.py
+    python codigo/05_analisis_por_barrio/05d_gwr.py
 """
 
 import warnings

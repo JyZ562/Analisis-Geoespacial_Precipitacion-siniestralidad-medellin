@@ -1,5 +1,5 @@
 """
-Paso 1f - Pendiente del terreno: ráster de pendiente y valor en cada siniestro.
+Paso 2f - Pendiente del terreno: ráster de pendiente y valor en cada siniestro.
 
 Datos de entrada:
     Modelo digital de terreno (DTM) de Medellín a 1 m, en 21 teselas GeoTIFF
@@ -29,12 +29,12 @@ Qué hace:
                           g h i
     3. Toma la pendiente en el punto de cada siniestro (muestreo del ráster).
     4. Calcula la pendiente media de cada barrio/vereda (estadística zonal),
-       que se usa en el análisis por barrio (paso 4).
+       que se usa en el análisis por barrio (paso 5).
 
 Entradas:
     datos/dem/**/dem_medellin_*.tif
-    datos/procesados/siniestros_preparados.gpkg   (paso 1d)
-    datos/procesados/barrios.gpkg                 (paso 1d)
+    datos/procesados/siniestros_preparados.gpkg   (paso 2d)
+    datos/procesados/barrios.gpkg                 (paso 2d)
 
 Salidas (datos/procesados/):
     pendiente_5m.tif               pendiente en %, 5 m, EPSG:9377
@@ -43,11 +43,11 @@ Salidas (datos/procesados/):
     (que sí están en GitHub) para los pasos 3 y 4.
     siniestros_preparados.gpkg     se le agrega la columna pendiente_pct
     barrios.gpkg                   se le agregan pendiente_media_pct y elevacion_media_m
-    codigo/01_preparacion/figuras/mapa_pendiente.png
+    codigo/02_lluvia_y_pendiente/figuras/mapa_pendiente.png
 
 Uso:
     pip install rasterio
-    python codigo/01_preparacion/01f_pendiente_siniestros.py
+    python codigo/02_lluvia_y_pendiente/02f_pendiente_siniestros.py
 """
 
 import glob

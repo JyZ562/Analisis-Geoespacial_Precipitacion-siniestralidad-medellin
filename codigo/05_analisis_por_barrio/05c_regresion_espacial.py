@@ -1,12 +1,12 @@
 """
-Paso 4c - Modelos por barrio: GLM (binomial negativa y binomial) y regresión
+Paso 5c - Modelos por barrio: GLM (binomial negativa y binomial) y regresión
 espacial (OLS, SAR, SEM).
 
 Temas del curso: modelos lineales generalizados (Poisson, binomial negativa,
 logística), regresión lineal (OLS), I de Moran de residuos, modelos
 autorregresivos SAR y SEM, comparación de modelos con AIC.
 
-Variables explicativas (por barrio, paso 4a):
+Variables explicativas (por barrio, paso 5a):
     pendiente_10   pendiente media del terreno, en unidades de 10 %
     lluvia_100     lluvia media anual, en unidades de 100 mm
 
@@ -37,13 +37,13 @@ PARTE 2 - ¿Dónde aumenta la lluvia los siniestros? (barrios con >= 30 siniestr
     modelo espacial.
 
 Entradas: datos/procesados/barrios_analisis.gpkg
-Salidas (codigo/04_analisis_barrios/):
+Salidas (codigo/05_analisis_por_barrio/):
     conteo_poisson_nb.csv, regresion_densidad.csv, regresion_densidad_aic.csv,
     logistica_barrios.csv, regresion_espacial_resumen.txt
 
 Uso:
     pip install statsmodels libpysal esda spreg
-    python codigo/04_analisis_barrios/04c_regresion_espacial.py
+    python codigo/05_analisis_por_barrio/05c_regresion_espacial.py
 """
 
 import sys

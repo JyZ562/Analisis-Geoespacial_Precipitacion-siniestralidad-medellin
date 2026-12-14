@@ -1,5 +1,5 @@
 """
-Paso 2b - ¿Los siniestros son aleatorios? Vecino más cercano y función K de Ripley.
+Paso 3b - ¿Los siniestros son aleatorios? Vecino más cercano y función K de Ripley.
 
 Tema del curso: Patrones de puntos -> CSR, vecino más cercano, funciones de Ripley.
 
@@ -25,14 +25,14 @@ y de forma uniforme en el área urbana. Si se rechaza, hay agrupamiento.
    muestra aleatoria de 3.000 siniestros por grupo (días secos y lluviosos).
 
 Entradas (datos/procesados/):
-    siniestros_preparados.gpkg, area_urbana.gpkg (paso 2a)
+    siniestros_preparados.gpkg, area_urbana.gpkg (paso 3a)
 
-Salidas (codigo/02_patrones_puntos/):
+Salidas (codigo/03_patrones_de_puntos/):
     figuras/ripley_L.png
     ripley_L.csv
 
 Uso:
-    python codigo/02_patrones_puntos/02b_ripley_csr.py
+    python codigo/03_patrones_de_puntos/03b_ripley_csr.py
 """
 
 from pathlib import Path

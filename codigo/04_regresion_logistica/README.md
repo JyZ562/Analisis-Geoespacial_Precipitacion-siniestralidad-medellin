@@ -1,9 +1,9 @@
-# Paso 3 - Regresión logística de la gravedad
+# Paso 4 - Regresión logística de la gravedad
 
 Tema del curso: modelos lineales generalizados (regresión logística).
 
 ```bash
-python codigo/03_regresion_logistica/03a_logistica_gravedad.py
+python codigo/04_regresion_logistica/04a_logistica_gravedad.py
 ```
 
 ## Dos preguntas, cada una con los datos donde la comparación es válida
@@ -63,7 +63,7 @@ Los siniestros de "solo daños" solo existen en 2022 (ver `datos/siniestros/depu
 
 ## Interpretación
 
-1. **En lo plano y lo ondulado, la lluvia hace que los choques tengan menos víctimas** (OR 0,83–0,86). Junto con el paso 2, donde hay más siniestros en días lluviosos, lo que se ve es que cuando llueve aumentan los choques leves, probablemente por más congestión y menor velocidad.
+1. **En lo plano y lo ondulado, la lluvia hace que los choques tengan menos víctimas** (OR 0,83–0,86). Junto con el paso 3, donde hay más siniestros en días lluviosos, lo que se ve es que cuando llueve aumentan los choques leves, probablemente por más congestión y menor velocidad.
 2. **En lo montañoso, la lluvia no reduce las víctimas** (OR 0,97) **y duplica los odds de muerte** (OR 2,16, p = 0,03). Para un siniestro típico, la probabilidad de muerte pasa de 0,25 % a 0,53 %. **Es el resultado que mejor apoya la hipótesis del proyecto:** lluvia y pendiente juntas hacen los siniestros más letales.
 3. **Hay que presentarlo con cautela:** en terreno montañoso solo hay 36 siniestros con muertos, así que el intervalo es muy amplio (1,07 a 4,38).
 
@@ -73,7 +73,7 @@ Los siniestros de "solo daños" solo existen en 2022 (ver `datos/siniestros/depu
 - **"Día lluvioso" es la lluvia total del día,** no la de la hora del siniestro.
 - **Muertes:** son pocas (483), sobre todo en terreno montañoso (36).
 - **Pseudo R² bajo:** la lluvia y el terreno explican poco de la gravedad de cada siniestro individual (velocidad, tipo de vehículo y casco, entre otros, no están en la base). El objetivo es medir efectos, no predecir.
-- **Dependencia espacial:** los siniestros de un mismo barrio no son del todo independientes. Eso se trata en el paso 4 con la matriz W y los modelos espaciales.
+- **Dependencia espacial:** los siniestros de un mismo barrio no son del todo independientes. Eso se trata en el paso 5 con la matriz W y los modelos espaciales.
 
 ## Archivos
 

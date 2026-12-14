@@ -1,19 +1,19 @@
-# Paso 4 - Análisis por barrio: autocorrelación y regresión espacial
+# Paso 5 - Análisis por barrio: autocorrelación y regresión espacial
 
 Temas del curso: matriz de pesos W, I de Moran, LISA, GLM (binomial negativa y logística), OLS, SAR, SEM, comparación con AIC y GWR.
 
 ```bash
-python codigo/04_analisis_barrios/04a_tabla_barrios.py
-python codigo/04_analisis_barrios/04b_moran_lisa.py
-python codigo/04_analisis_barrios/04c_regresion_espacial.py
-python codigo/04_analisis_barrios/04d_gwr.py
+python codigo/05_analisis_por_barrio/05a_tabla_barrios.py
+python codigo/05_analisis_por_barrio/05b_moran_lisa.py
+python codigo/05_analisis_por_barrio/05c_regresion_espacial.py
+python codigo/05_analisis_por_barrio/05d_gwr.py
 ```
 
 **Datos:** los 267 barrios urbanos y los 64.244 siniestros urbanos con víctimas (base de análisis, sin duplicados; ver `datos/siniestros/depurados/`).
 
 **Matriz W** (`pesos.py`): contigüidad tipo Reina, estandarizada por filas. Cada barrio tiene 5,5 vecinos en promedio. Los barrios sin vecinos (la Cabecera de San Antonio de Prado y Alejandro Echavarría) se conectan a su barrio más cercano.
 
-## Variables por barrio (04a)
+## Variables por barrio (05a)
 
 | Variable | Qué es |
 |---|---|
@@ -26,7 +26,7 @@ python codigo/04_analisis_barrios/04d_gwr.py
 
 **El exceso solo se analiza en los 251 barrios con al menos 30 siniestros.** En barrios con menos, el porcentaje varía mucho por azar: con 5 siniestros, uno más en día lluvioso son 20 puntos. En esos 251 barrios, el exceso promedio es de **+2,0 puntos** y en 162 de ellos (65 %) es positivo.
 
-## 1. Autocorrelación espacial (04b)
+## 1. Autocorrelación espacial (05b)
 
 | Variable | Barrios | I de Moran | p (999 perm.) | Alto-Alto | Bajo-Bajo |
 |---|---|---|---|---|---|
@@ -41,7 +41,7 @@ python codigo/04_analisis_barrios/04d_gwr.py
 ![LISA](figuras/lisa_mapas.png)
 ![Moran](figuras/moran_dispersion.png)
 
-## 2. Regresión (04c)
+## 2. Regresión (05c)
 
 ### ¿Cuántos siniestros hay? Densidad (267 barrios)
 
@@ -77,7 +77,7 @@ python codigo/04_analisis_barrios/04d_gwr.py
 - El % de días lluviosos tiene el efecto esperado: donde llueve más días, más siniestros caen en días lluviosos. Por eso se controla.
 - **Los residuos no tienen autocorrelación** (I de Moran = 0,054, p = 0,07), así que no hace falta un modelo espacial para esta pregunta.
 
-## 3. GWR (04d)
+## 3. GWR (05d)
 
 | Respuesta | Barrios | Ancho de banda | R² GWR | R² OLS | Barrios con efecto significativo de la pendiente (\|t\| > 1,96) |
 |---|---|---|---|---|---|
@@ -91,11 +91,11 @@ python codigo/04_analisis_barrios/04d_gwr.py
 
 ![GWR](figuras/gwr_pendiente.png)
 
-## Conclusión del paso 4: ¿en qué zonas es mayor el efecto?
+## Conclusión del paso 5: ¿en qué zonas es mayor el efecto?
 
 1. **Los siniestros con víctimas se concentran en el valle plano y en el centro** (I de Moran = 0,50). La densidad cae con la pendiente, sobre todo en las laderas oriental y suroriental. Esto refleja principalmente dónde hay más tráfico (exposición), no que la pendiente proteja.
 2. **La lluvia aumenta los siniestros sobre todo en los barrios planos** (OR de la pendiente 0,977 por cada +10 %, p = 0,002). El efecto es parecido en toda la ciudad: no hay zonas concretas que lo concentren, sino que depende de la pendiente de cada barrio.
-3. **Junto con el paso 3:** en lo plano, la lluvia trae más siniestros, pero más leves. En lo montañoso no trae más siniestros, pero los que ocurren son más letales (OR de muerte 2,16).
+3. **Junto con el paso 4:** en lo plano, la lluvia trae más siniestros, pero más leves. En lo montañoso no trae más siniestros, pero los que ocurren son más letales (OR de muerte 2,16).
 
 ## Limitaciones
 

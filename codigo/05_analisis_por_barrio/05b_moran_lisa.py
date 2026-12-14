@@ -1,9 +1,9 @@
 """
-Paso 4b - Autocorrelación espacial: I de Moran global y LISA.
+Paso 5b - Autocorrelación espacial: I de Moran global y LISA.
 
 Tema del curso: Asociación espacial -> I de Moran (global) y LISA (local).
 
-Se analizan dos variables por barrio (paso 4a):
+Se analizan dos variables por barrio (paso 5a):
     log_densidad   log(1 + siniestros con víctimas por km² por año)
     exceso_pp      exceso con lluvia: % de siniestros en día lluvioso menos
                    % de días lluviosos (solo barrios con >= 30 siniestros; los
@@ -26,14 +26,14 @@ LISA (Local Indicators of Spatial Association, Anselin 1995):
 
 Entradas: datos/procesados/barrios_analisis.gpkg
 Salidas:
-    codigo/04_analisis_barrios/moran_global.csv
-    codigo/04_analisis_barrios/figuras/moran_dispersion.png
-    codigo/04_analisis_barrios/figuras/lisa_mapas.png
+    codigo/05_analisis_por_barrio/moran_global.csv
+    codigo/05_analisis_por_barrio/figuras/moran_dispersion.png
+    codigo/05_analisis_por_barrio/figuras/lisa_mapas.png
     datos/procesados/barrios_analisis.gpkg   (se agregan las columnas lisa_*)
 
 Uso:
     pip install libpysal esda
-    python codigo/04_analisis_barrios/04b_moran_lisa.py
+    python codigo/05_analisis_por_barrio/05b_moran_lisa.py
 """
 
 import sys

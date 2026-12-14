@@ -1,5 +1,5 @@
 """
-Paso 1d - Capa de barrios y veredas, y barrio de cada siniestro.
+Paso 2d - Capa de barrios y veredas, y barrio de cada siniestro.
 
 Qué hace:
     1. Lee la capa "Límite Barrio Vereda Catastral" de GeoMedellín directamente
@@ -18,7 +18,7 @@ Qué hace:
 
 Entradas:
     datos/limites/shp_limite_barrio_vereda_cata.zip
-    datos/procesados/siniestros_lluvia.gpkg          (paso 1c)
+    datos/procesados/siniestros_lluvia.gpkg          (paso 2c)
 
 Salidas (datos/procesados/):
     barrios.gpkg                 polígonos con código, nombre, comuna y tipo (urbano/rural)
@@ -26,7 +26,7 @@ Salidas (datos/procesados/):
     siniestros_preparados.gpkg   siniestros + lluvia + barrio catastral
 
 Uso:
-    python codigo/01_preparacion/01d_barrios.py
+    python codigo/02_lluvia_y_pendiente/02d_barrios.py
 """
 
 from pathlib import Path
